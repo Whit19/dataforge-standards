@@ -1757,6 +1757,11 @@ Importing hand edits must mark the row as user-owned (`derived = 0`), or the nex
 `%MOBIL%` meant for a gas station matched "Payment Thank You-Mobile" and turned a card payment into Dining Out. Prefer anchored or longer patterns, and when a month's baseline jumps, look for one big row in an odd category before trusting the trend.
 *Source: Session 35 — ISSUE-054*
 
+### A mapping added after an import does not reach rows already imported
+
+Lookups applied at import time (here `security_sectors` in `import_baird_holdings.py`) leave NULLs on rows imported before the mapping existed. Every new mapping needs a backfill of existing rows in the same step (script 202 pattern).
+*Source: Session 35 — ISSUE-048 recurrence*
+
 ### Put classification fixes where the sync cannot overwrite them
 
 `principal_sync.py` rewrites `securities.security_type` every run, so the Fixed Income override lives in `security_sectors` and the view. Before fixing a synced column, check whether the sync's MERGE updates it.

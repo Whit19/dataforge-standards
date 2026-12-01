@@ -13,7 +13,7 @@ corrected to the 1st of the month. Updated 2026-11-01: Step 0 (no Resume
 button on serverless; firewall rule per machine), Step 3 (watermark now
 compares clearing dates), Steps 4/4a (Baird now exports .xlsx — convert
 to CSV with accounting-style negatives), Step 5 (BofA's default
-filenames). Step 11 added 2026-11-17 (update_plan.py flow and report publishing); Baird Share Plan.xlsx added 2026-12-01; Step 1 re-link note 2026-12-01. See DecisionLog.md for the history and
+filenames). Step 11 added 2026-11-17 (update_plan.py flow and report publishing); Baird Share Plan.xlsx added 2026-12-01; Step 1 re-link note 2026-12-01; Step 4 sector backfill 2026-12-01. See DecisionLog.md for the history and
 rationale behind individual steps; see BestMethods.md for the lessons
 several of these steps encode.
 
@@ -182,7 +182,12 @@ completed.
    Asset Classification=Cash and Cash Equivalents). As of 2026-11-01 Tom
    adds only the MAIN - BKG sweep.
 5. Run `python import_baird_holdings.py`. Check `unmapped_tickers` is
-   empty.
+   empty. If it is not: add the symbols to `security_sectors` (numbered SQL
+   script), then run the backfill pattern in
+   `sql/202_baird_holdings_sector_backfill.sql` (copy it with the next number
+   and set `@expected` to the number of new positions). The import reads
+   `security_sectors` only while it runs, so without the backfill the new
+   positions show as blank rows under Equities / Fixed Income in Power BI.
 6. Move the processed file (and the original `.xlsx`) to
    `imports\baird\_Archive\` — **this script does not auto-move files**
    (unlike `import_apple_csv.py`), so this is a manual step every time.

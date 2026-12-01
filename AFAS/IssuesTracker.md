@@ -1,6 +1,6 @@
 # AFAS Project — Data Issues Tracker
 **Active issues plus a resolved-issues archive, below. Resolved items stay in this file's Resolved Issues section with date closed — not moved to Decision Log (bug-fix write-ups don't map onto DecisionLog's Decision/Rationale/Alternatives format).**
-Last updated: 2026-12-01 (Session 35 — ISSUE-054, 055, 056 resolved; ISSUE-052 item 6 resolved; ISSUE-049 note)
+Last updated: 2026-12-01 (Session 35 — ISSUE-054, 055, 056 resolved; ISSUE-052 item 6 resolved; ISSUE-049 note; ISSUE-048 recurred and fixed)
 
 ---
 
@@ -140,6 +140,7 @@ Last updated: 2026-12-01 (Session 35 — ISSUE-054, 055, 056 resolved; ISSUE-052
 **Status:** Resolved — 2026-11-01
 **Description:** October's `baird_holdings` row for symbol `3063340` imported with `sector = NULL` because the `security_sectors` mapping (script 132) was added after that month's import ran; `import_baird_holdings.py` only consults `security_sectors` at import time.
 **Resolution:** November's import (2026-11-01) picked the mapping up on its own (`Private Equity`, 0 unmapped tickers). The October row was backfilled from `security_sectors` (`sector` and `asset_type`) in script 150, guarded to exactly 1 row.
+**Recurred 2026-12-01:** the four positions new in December (BAI, NOW, IBDU, 61776NTS2) were mapped in script 190 after the import and showed as blank rows in Power BI. Script 202 backfilled them (4 rows) and is written to be reused; MonthlyProcedure Step 4 now says to run the backfill after adding any mapping.
 
 ---
 

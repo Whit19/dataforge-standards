@@ -2,7 +2,7 @@
 > **Protocol:** Load MASTER_CLAUDE_PROTOCOL.md before this file.
 > Repo: github.com/Whit19/dataforge-standards
 **Load this file at the start of every session. Update pick-up pointer before closing.**
-Last updated: 2026-12-01 (Session 35 — December monthly procedure, all leftover to Baird shares, Baird Share Plan, 401(k) fixed income classification fix. SQL watermark 201)
+Last updated: 2026-12-01 (Session 35 — December monthly procedure, all leftover to Baird shares, Baird Share Plan, 401(k) fixed income classification fix. SQL watermark 202)
 
 ---
 
@@ -112,7 +112,7 @@ top-level status, when verifying an automated sync actually ran.**
 
 ## Pick Up Here — Next Session
 
-2026-12-01 (Session 35 — December monthly procedure and Baird share strategy). AFAS `main` latest `40cca18`, SQL 189-201 (watermark 201).
+2026-12-01 (Session 35 — December monthly procedure and Baird share strategy). AFAS `main` latest `fc3bbbf`, SQL 189-202 (watermark 202).
 
 **What changed:**
 - **December monthly procedure done (Steps 0-11)**, reports held until the December Baird dividend is declared. Plaid re-logins for Amex, both NWM items and Principal (ITEM_LOGIN_REQUIRED). Principal then returned NO_ACCOUNTS: `get_plaid_tokens.py` update mode now turns on account selection, and the re-link gave Amy's 401(k) a new Plaid account_id, merged onto the existing account (script 189: display name kept, holdings and net worth history moved, old row deleted). Sector mapping 190; liability and physical snapshots 191-192; Uncategorized and Needs Review cleared (193-195); pending Baird Capital call cleared now that it is in the snapshot (196); Tesla charges recategorized, the Model Y deposit under Large Purchases (198).
@@ -120,6 +120,7 @@ top-level status, when verifying an automated sync actually ran.**
 - **All of the December leftover now buys Baird shares in May; the US Bank LOC is kept until Amy retires** (`baird_leftover_to_shares_pct` 100, script 199). Analysis at three dividend levels and three LOC rates (Notion page "Baird Shares vs. LOC Paydown (Dec 2026)" under Monthly Holdings Reviews, copy in agent_reports) — buying shares wins in every case; revisit if the declared dividend drops near the breakeven or the LOC rate rises well above today's. The page also lays out three ways to pay off the LOC at retirement (preferred: the Dec 2034 leftover plus a small share sale from the highest-cost lots).
 - **Baird Share Plan (script 201):** `Baird Share Plan.xlsx` (AFAS OneDrive folder) holds per-December overrides for book value per share, dividend per share, Super-Roth and 401(k) catch-up to the Roth (blank = plan value; an edited book value carries forward). `update_plan.py` imports it (step 3b), writes `dbo.baird_share_purchase_plan` (one row per May and Baird account: current shares, dividend dollars, after-tax dollars, purchase dollars, shares bought, total shares) and re-exports the workbook (step 5). Dec 2026 inputs: Super-Roth and the 2026 catch-up, both buying Roth shares in May 2027. Tom is building the Power BI "Baird Share Plan" page on `vw_baird_share_purchase_plan`.
 - **401(k) fixed income was counted as Equities (ISSUE-055, script 200):** Plaid types the bond and stable value funds as mutual funds; `vw_holdings_all` now lets a `security_sectors` Fixed Income row win (ticker, or fund name when Plaid has no ticker). The plan now reaches the 10% fixed income target at Dec 2032 (just under at Dec 2031); the 401(k) election revisit date (Dec 2031) is unchanged.
+- **Blank asset types for new Baird positions (ISSUE-048 again):** BAI, NOW, IBDU and the Morgan Stanley CD were mapped after the import; script 202 backfilled them and is reusable (MonthlyProcedure Step 4).
 - **Baird concentration:** Tom's limit is Baird at or under 35% of total financial assets. The current plan passes it around 2032 with no extra borrowing. Raising the LOC to buy more now was modelled (worth it in moderation) but deferred: Tom prefers to look at borrowing during the college-heavy years (2029-2030); revisit around the Dec 2028 dividend. No cap setting in the plan yet.
 
 **Open:** small Tesla Supercharging charges still land in Subscriptions (Tom to decide Car / Charging); November payslip PDFs not yet loaded (latest 10/30); when the December dividend is declared: update the per-share amount in the tax workbook and run `update_plan.py --reports`; Tom to finish the Baird Share Plan Power BI page; Baird's rules for retired shareholders and the LOC terms at retirement (decide the payoff option); ISSUE-049, 050, 052, 053.

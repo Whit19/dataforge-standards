@@ -715,8 +715,10 @@ Session 35 (2026-12-01):
                              (vw_holdings_all: security_sectors Fixed Income wins for Plaid funds)
                            201_baird_share_plan_tables.sql
                              (dbo.baird_share_plan_inputs, dbo.baird_share_purchase_plan, dbo.vw_baird_share_purchase_plan)
+                           202_baird_holdings_sector_backfill.sql
+                             (reusable: NULL sector / asset_type in baird_holdings filled from security_sectors)
 
-Current high watermark: **201** (2026-12-01, Session 35: 189-201). Previous note: 188 (2026-11-16, Session 33: 187_rename_college_category.sql, 188_associated_transfer_round_10k.sql); 186 (2026-11-05, Session 32); 184 (2026-11-05, Session 31); 178 (2026-11-04). Earlier note: 165 (2026-11-03). Earlier note: 154 (2026-11-02). Earlier note: 150 (2026-11-01 — re-confirm live rather than
+Current high watermark: **202** (2026-12-01, Session 35: 189-202). Previous note: 188 (2026-11-16, Session 33: 187_rename_college_category.sql, 188_associated_transfer_round_10k.sql); 186 (2026-11-05, Session 32); 184 (2026-11-05, Session 31); 178 (2026-11-04). Earlier note: 165 (2026-11-03). Earlier note: 154 (2026-11-02). Earlier note: 150 (2026-11-01 — re-confirm live rather than
 trust this number. Earlier note, as of watermark 135: re-confirm
 live rather than trust this number next session too. Note: code changes
 committed to AFAS `main` this session that are NOT numbered SQL scripts —

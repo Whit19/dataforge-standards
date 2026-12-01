@@ -13,6 +13,7 @@ Last updated: 2026-11-05 (Session 32 — budget_scenario_baseline, budget_scenar
 | 2026-03-10 | All `category_confidence` set to HIGH across all 14,730 rows |
 | 2026-03-10 | All 6 Power BI views created and validated (16_powerbi_views.sql) |
 | 2026-03-12 | Phase 4 table definitions designed: securities, account_balances, liabilities, liability_balances, physical_assets, physical_asset_valuations, insurance_assets — **pending Azure creation** |
+| 2026-12-01 | `baird_share_plan_inputs`, `baird_share_purchase_plan` tables and view `vw_baird_share_purchase_plan` added (script 201); `vw_holdings_all` Plaid branch joins `security_sectors` so a Fixed Income sector wins (script 200); setting `baird_leftover_to_shares_pct` = 100 (script 199) |
 | 2026-11-16 | Category College (from cash) renamed College in `budget_scenario` (script 187); setting `associated_transfer_round_dollars` set to 10,000 steps (script 188); `dividend_allocation_plan` gains line_key `dividend_per_share` |
 | 2026-11-05 | `budget_scenario_baseline`, `budget_scenario` tables and view `vw_budget_scenario` added (scripts 185-186) |
 | 2026-11-05 | `dividend_allocation_plan` table and views `vw_baird_dividend_flow`, `vw_dividend_allocation` added (scripts 179-180, 182) |
@@ -458,6 +459,15 @@ Trailing-12-month amount by `section` (Income / Expense) and `category` (mortgag
 
 ### `budget_scenario` (scripts 185-186)
 One row per `plan_year`, `section`, `category`: `pct_change` (change versus the prior year, percent, compounding), `fixed_amount` (overrides the percent), `note`, `derived` (1 = rewritten by the loader), `updated_at`. Edited through `Budget Scenario.xlsx`.
+
+### `baird_share_plan_inputs` (script 201)
+Tom's per-December overrides from `Baird Share Plan.xlsx`: `dec_year` (key; that December's cash buys shares the following May), `book_value`, `dividend_per_share`, `super_roth`, `catchup_401k_roth`, `note`, `updated_at`. NULL = the plan's value.
+
+### `baird_share_purchase_plan` (script 201)
+Snapshot written by `load_dividend_plan.py`, key (`plan_date`, `may_year`, `account_name`): `dec_year`, `account_sort`, `shares_current` (held at the December), `book_value`, `dividend_per_share`, `dividend_dollars` (BAIRD Stock: the leftover after taxes and cash; IRAs: the IRA dividend), `catchup_dollars`, `super_roth_dollars`, `after_tax_dollars`, `purchase_dollars`, `shares_bought`, `shares_total`.
+
+### `vw_baird_share_purchase_plan` (script 201)
+The latest `baird_share_purchase_plan` snapshot, for the Power BI Baird Share Plan page.
 
 ### `vw_budget_scenario` (scripts 185-186)
 Actuals (2023-2025), the trailing-12 baseline (plan year 2026) and the scenario (2027+) in one long table: `plan_year`, `section`, `category`, `source` (Actual / Trailing 12 / Scenario), `amount`, `pct_change`, `is_fixed`, `note`, `sort_rank` (largest to smallest by the first scenario year within the section). Read by the Holdings plan and the Budget Scenario page.

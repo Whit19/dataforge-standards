@@ -1,6 +1,20 @@
 # AFAS Project — Decision Log
 **Append only. Never delete entries. Most recent session at top.**
-Last updated: 2026-11-17 (Session 34)
+Last updated: 2026-12-01 (Session 35)
+
+---
+
+## 2026-12-01 (Session 35 — Baird Shares vs. LOC, Baird Share Plan, Concentration Limit)
+
+| Date | Decision | Rows |
+|------|----------|------|
+| 2026-12-01 | **All of each December leftover buys Baird shares in May; the US Bank LOC is kept until Amy retires** (was half to the LOC). The after-tax dividend yield on new shares is well above the LOC rate at every dividend level and rate tested, and stays ahead with no book value growth. Revisit if a declared dividend drops toward the breakeven (about half today's planning amount) or the LOC rate rises well above today's. Alternatives: keep 50/50; a 75/25 middle path (script 199) | 1 setting |
+| 2026-12-01 | **LOC payoff at retirement: analysis only, decision pending** Baird's rules for retired shareholders and the LOC terms. Options on the Notion page: (1) Dec 2034 leftover plus a small share sale of the highest-cost lots (preferred on the numbers); (2) glide path using the Dec 2033 and Dec 2034 leftovers (no sale, slightly lower net worth); (3) sell after the unlock and keep the Dec 2034 dividend for 2035 living costs | — |
+| 2026-12-01 | **Baird stock stays at or under 35% of total financial assets** (Tom). The current plan passes it around 2032; no cap setting added yet | — |
+| 2026-12-01 | **Raising the LOC to buy more Baird now is deferred**; Tom prefers to consider borrowing during the college-heavy years (2029-2030) when the share purchases dip. Revisit around the Dec 2028 dividend. Alternative modelled: a moderate increase now (worth it under the 35% cap, keeps the loan-to-value warning clear) | — |
+| 2026-12-01 | **Per-year Baird share inputs are edited in Excel (`Baird Share Plan.xlsx`), not Power BI** (Power BI cannot hold editable inputs). Blank = plan value; an edited book value carries forward. Dec 2026 Super-Roth and the 2026 401(k) catch-up are counted toward the May 2027 Roth purchase (script 201) | — |
+| 2026-12-01 | **Fixed income classification for Plaid funds lives in `vw_holdings_all` via `security_sectors`**, not in `securities.security_type` (principal_sync rewrites it every sync) (script 200) | 3 funds |
+| 2026-12-01 | **The Tesla Model Y deposit is Large Purchases** (the 2027 scenario already holds the car); Tesla service is Car / Maintenance, the accessory Car / Accessory (script 198) | 3 |
 
 ---
 

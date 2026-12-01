@@ -1,6 +1,6 @@
 # AFAS Project — Data Issues Tracker
 **Active issues plus a resolved-issues archive, below. Resolved items stay in this file's Resolved Issues section with date closed — not moved to Decision Log (bug-fix write-ups don't map onto DecisionLog's Decision/Rationale/Alternatives format).**
-Last updated: 2026-11-05 (Session 31 — ISSUE-052 LOC interest resolved; ISSUE-053 automation planned)
+Last updated: 2026-12-01 (Session 35 — ISSUE-054, 055, 056 resolved; ISSUE-052 item 6 resolved; ISSUE-049 note)
 
 ---
 
@@ -17,7 +17,7 @@ Last updated: 2026-11-05 (Session 31 — ISSUE-052 LOC interest resolved; ISSUE-
 **Status:** Open (narrowed Session 30)
 **Opened:** 2026-11-02 (updated 2026-11-04, Session 30)
 **Priority:** Medium
-**Description:** Resolved in Session 30: the 401(k) fixed income fund options (menu loaded, shift made and recorded), the December tax method (now the Python tax estimate, see ISSUE-053), the cash floor (3 months), the dividend and book-value model, Amy's pay/bonus/401(k)/Super-Roth/HSA model, the mortgage payoff, the Baird dividend landing account, and the 8-year horizon. Still open: (1) source of the Baird per-share price versus the annual report book value; (2) RESOLVED 2026-11-05: LOC interest is paid quarterly from MAIN - PIM (outside the Associated budget); (3) Nov-Dec 2026 spending drawdown not modeled; (4) whether MAIN-PIM sweep cash counts toward the floor, and the advisor's answer on funding the Baird Capital call from it; (5) bucket 2 presentation and the after-moves cash % counting the reserve; (6) after the next Baird holdings import set `pending_baird_capital_call` to 0 and lower `baird_capital_unfunded_commitment` as calls are paid, and confirm `pending_position_changes` stopped applying after the next Principal import; (7) expense offsets after the kids leave (only the Marquette and Tesla rows exist; expenses after the last college bill are not reduced); (8) ownership of IRA - Baird Stock, IRA ROTH - Baird Stock, IRA - PE Millennium; (9) the profit share base (Tom's figures versus the paystub salary) and the pre-tax bonus after 2027; (10) retirement income and spending after Amy retires (end of 2034) are not modeled; (11) the Anthropic API key expires 2027-02-03.
+**Description:** Resolved in Session 30: the 401(k) fixed income fund options (menu loaded, shift made and recorded), the December tax method (now the Python tax estimate, see ISSUE-053), the cash floor (3 months), the dividend and book-value model, Amy's pay/bonus/401(k)/Super-Roth/HSA model, the mortgage payoff, the Baird dividend landing account, and the 8-year horizon. Still open: (1) source of the Baird per-share price versus the annual report book value; (2) RESOLVED 2026-11-05: LOC interest is paid quarterly from MAIN - PIM (outside the Associated budget); (3) Nov-Dec 2026 spending drawdown not modeled; (4) whether MAIN-PIM sweep cash counts toward the floor, and the advisor's answer on funding the Baird Capital call from it; (5) bucket 2 presentation and the after-moves cash % counting the reserve; (6) RESOLVED 2026-12-01: `pending_baird_capital_call` cleared once the call showed in the December snapshot (script 196) and the 401(k) shift is in the real Principal snapshot (its funds needed the ISSUE-055 classification fix); (7) expense offsets after the kids leave (only the Marquette and Tesla rows exist; expenses after the last college bill are not reduced); (8) ownership of IRA - Baird Stock, IRA ROTH - Baird Stock, IRA - PE Millennium; (9) the profit share base (Tom's figures versus the paystub salary) and the pre-tax bonus after 2027; (10) retirement income and spending after Amy retires (end of 2034) are not modeled; (11) the Anthropic API key expires 2027-02-03.
 **Next Step:** Walk the remaining items with Tom, store confirmed values (risk_profile_settings, cash_plan_adjustments), re-run the agents.
 
 ---
@@ -60,6 +60,8 @@ Last updated: 2026-11-05 (Session 31 — ISSUE-052 LOC interest resolved; ISSUE-
 **Next Step:** Override in `plaid_sync.py` so a card-payment row is treated as `LOAN_PAYMENTS` regardless of Plaid's label (e.g. on the payment text), backfill the Aug-Oct rows' sign, then deploy and verify the deployed file content (see the 2026-09-01 critical-incident note).
 
 ---
+
+**Note 2026-12-01:** the November Chase payment arrived as `LOAN_PAYMENTS` (negative), but it was categorized Dining Out by the `%MOBIL%` pattern (ISSUE-054), not the Payment rule. Keep watching the sign month to month.
 
 ### ISSUE-050 — Apple "Gas" category maps to Car / Gas despite no gas vehicles
 **Status:** Open
@@ -116,6 +118,23 @@ Last updated: 2026-11-05 (Session 31 — ISSUE-052 LOC interest resolved; ISSUE-
 ---
 
 ## Resolved Issues (archive — recent)
+
+### ISSUE-056 — Principal re-link: NO_ACCOUNTS, then a new 401(k) account_id
+**Status:** Resolved — 2026-12-01
+**Description:** After the ITEM_LOGIN_REQUIRED re-login, Principal returned NO_ACCOUNTS (the account was not re-selected), and update mode in `get_plaid_tokens.py` did not offer account selection. Once re-selected, Plaid gave Amy's 401(k) a new account_id, so its holdings would have started a second account.
+**Resolution:** `get_plaid_tokens.py` update mode now sets `account_selection_enabled`. Script 189 kept the new id, copied the display name, owner, mask and created date from the old account, moved holdings and net worth history to the new id and deleted the old row (AFAS `ee81830`).
+
+### ISSUE-055 — 401(k) bond and stable value funds counted as Equities
+**Status:** Resolved — 2026-12-01
+**Description:** Plaid types BIMIX, VFSIX and Morley Stable Value as `mutual fund`, and `vw_holdings_all` mapped every Plaid mutual fund to Equities. The November plan only saw them as fixed income through `pending_position_changes`; once the shift reached the real snapshot, overall fixed income dropped and the plan said the 10% target was never reached. `principal_sync.py` rewrites `securities.security_type` every sync, so a data fix would not hold.
+**Resolution:** Script 200 joins the Plaid branch of `vw_holdings_all` to `security_sectors` (ticker, or the fund name when Plaid gives no ticker) and lets a Fixed Income sector win; the three funds were added to `security_sectors` (AFAS `5b8d4dd`).
+
+### ISSUE-054 — `%MOBIL%` Dining Out pattern caught the Chase card payment
+**Status:** Resolved — 2026-12-01
+**Description:** The `%MOBIL%` merchant pattern (meant for a Mobil gas station) matched Chase's "Payment Thank You-Mobile", so the November card payment became a Dining Out expense and inflated the trailing-12 baseline and the 2027 cash gap.
+**Resolution:** Script 197 set the row to Payment / Credit Card (type Other, out of budget) and deactivated the pattern (AFAS `2a601c5`).
+
+---
 
 ### ISSUE-048 — baird_holdings.sector NULL for IRA - PE Millennium (CAIS Millennium, symbol 3063340)
 **Status:** Resolved — 2026-11-01

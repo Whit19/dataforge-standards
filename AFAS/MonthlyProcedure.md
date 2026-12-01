@@ -13,7 +13,7 @@ corrected to the 1st of the month. Updated 2026-11-01: Step 0 (no Resume
 button on serverless; firewall rule per machine), Step 3 (watermark now
 compares clearing dates), Steps 4/4a (Baird now exports .xlsx — convert
 to CSV with accounting-style negatives), Step 5 (BofA's default
-filenames). Step 11 added 2026-11-17 (update_plan.py flow and report publishing). See DecisionLog.md for the history and
+filenames). Step 11 added 2026-11-17 (update_plan.py flow and report publishing); Baird Share Plan.xlsx added 2026-12-01; Step 1 re-link note 2026-12-01. See DecisionLog.md for the history and
 rationale behind individual steps; see BestMethods.md for the lessons
 several of these steps encode.
 
@@ -98,6 +98,11 @@ routine, not a bug or a Plaid-wide outage (confirmed against Amex
    `http_monthly_ingest_all` again.
 
 ---
+
+**If an item returns NO_ACCOUNTS after a re-login:** run `get_plaid_tokens.py`
+in update mode (account selection is on) and re-select the account. If the
+account comes back with a new account_id, merge the history onto the new id
+(pattern: script 189) before the next import.
 
 ## 2. Re-verify
 Query `vw_account_freshness` (added 2026-09-16) — one row per **account**,
@@ -379,17 +384,19 @@ list) despite this rule (ISSUE-050).
 ## 11. Update the Plan and Phase 5 Reports (Excel to Power BI to Notion)
 1. **Edit in Excel only.** `Estimated Tax Calculation.xlsx` (blue input cells:
    realized gains, joint-account dividends and interest, estimated payments
-   made, dividend per share) and `Budget Scenario.xlsx` (percent changes, set
-   amounts and notes). Drop any new Amy payslip PDF (`AJ Payslip*.pdf`) into
+   made, dividend per share), `Budget Scenario.xlsx` (percent changes, set
+   amounts and notes) and `Baird Share Plan.xlsx` (per December: book value,
+   dividend per share, Super-Roth, 401(k) catch-up to the Roth; blank = plan). Drop any new Amy payslip PDF (`AJ Payslip*.pdf`) into
    the AFAS OneDrive folder; nothing from a paystub is typed. Excel may stay
    open.
 2. **Preview, then apply:** `python scripts/update_plan.py --dry-run` shows
    what would change; `python scripts/update_plan.py` applies it (payslips,
    tax inputs, the two plan tax settings from the tax agent, the Budget
-   Scenario import, the dividend allocation snapshot). First of the month,
+   Scenario and Baird Share Plan imports, the dividend allocation and Baird
+   share purchase snapshots, then re-exports Baird Share Plan.xlsx). First of the month,
    add `--baseline` to rebuild the trailing-12-month budget baseline.
-3. **Refresh Power BI** (Home > Refresh) and check the Dividend Allocation and
-   Budget Scenario pages.
+3. **Refresh Power BI** (Home > Refresh) and check the Dividend Allocation,
+   Budget Scenario and Baird Share Plan pages.
 4. **Monthly reports (uses Claude, once a month):**
    `python scripts/update_plan.py --reports`, or run `spending_agent.py`,
    `holdings_agent.py`, `rebalancing_agent.py` and `tax_agent.py` directly.

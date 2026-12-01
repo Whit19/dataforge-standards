@@ -1751,3 +1751,23 @@ An open Excel file is locked (PermissionError). Copy it to a temp folder and rea
 
 Importing hand edits must mark the row as user-owned (`derived = 0`), or the next loader run overwrites it. Treat every edited cell as an override, not just cells the export labelled editable.
 *Source: Session 33 — College amounts*
+
+### Short LIKE patterns match inside unrelated words
+
+`%MOBIL%` meant for a gas station matched "Payment Thank You-Mobile" and turned a card payment into Dining Out. Prefer anchored or longer patterns, and when a month's baseline jumps, look for one big row in an odd category before trusting the trend.
+*Source: Session 35 — ISSUE-054*
+
+### Put classification fixes where the sync cannot overwrite them
+
+`principal_sync.py` rewrites `securities.security_type` every run, so the Fixed Income override lives in `security_sectors` and the view. Before fixing a synced column, check whether the sync's MERGE updates it.
+*Source: Session 35 — ISSUE-055*
+
+### Re-check derived numbers when a pending (pro-forma) change lands
+
+A pending position change can hide a gap (here, fund classification) that only shows once the real snapshot replaces it. After a pending change expires, re-run the plan and compare the headline figures with the month before.
+*Source: Session 35 — the 401(k) shift*
+
+### A Plaid re-link can issue a new account_id
+
+After a re-link, compare account ids; if one changed, merge the history onto the new id (the sync will use it) and carry over display name and owner, rather than leaving two accounts.
+*Source: Session 35 — ISSUE-056*

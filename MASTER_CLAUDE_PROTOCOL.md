@@ -1,6 +1,6 @@
 # Master Claude Protocol — DataForge
 **Apply this to every Claude Project and every session. No exceptions.**
-Last updated: 2026-10-14 (post-audit protocol additions — Section 2a [new, Project Lifecycle States + Status column], Section 5c [dated-header standard], Section 9a/9b [new, Google Apps Script and Azure Functions + SQL rule sets], Section 11 [prefix registry widened to cover Issue Prefix and BestMethods Numbering, uniqueness rule added after fixing a real AFAS/HQ Dashboard ISSUE- collision], Section 12 [optional Type/Priority fields, pointer to Section 11's registry instead of a second table]); 2026-09-29 (Section 4b [added a mirror note pointing at the `cc-prompt-structure` Claude.ai skill, rule 4 requiring project rules to be copied into a CC prompt's `Rules:` section verbatim rather than referenced, and precision guidance for writing a CC prompt's `Change:` section]); 2026-09-16 (Section 6a [new — no dollar amounts in dataforge-standards, public repo]; 2026-09-05 restructure — see 3d "Read the Docs" [new explicit command], Section 4 [Path A/B fork for CC prompts vs. direct Claude Code edits, corrected to reflect chat-drafts-code-changes as the common case], Section 14 [consolidated "Update the Docs" procedure, absorbing former 14/16/17, with an explicit Case 1/2 fork mirroring Section 4 and a formal chat→Claude Code→chat handoff loop for the Session Summary])
+Last updated: 2026-12-03 (public/private docs split — Section 2 [Docs Repo column], 3a [two docs repos; AFAS moved to private `dataforge-standards-private`], 3b [3b-1 public curl fetch / 3b-2 private GitHub-integration fetch], 3d [private-project variant], 5b/5d/14b/14d [commit to whichever docs repo holds the project], 6a [scope clarified], 13 [visibility decision at kickoff]); 2026-10-14 (post-audit protocol additions — Section 2a [new, Project Lifecycle States + Status column], Section 5c [dated-header standard], Section 9a/9b [new, Google Apps Script and Azure Functions + SQL rule sets], Section 11 [prefix registry widened to cover Issue Prefix and BestMethods Numbering, uniqueness rule added after fixing a real AFAS/HQ Dashboard ISSUE- collision], Section 12 [optional Type/Priority fields, pointer to Section 11's registry instead of a second table]); 2026-09-29 (Section 4b [added a mirror note pointing at the `cc-prompt-structure` Claude.ai skill, rule 4 requiring project rules to be copied into a CC prompt's `Rules:` section verbatim rather than referenced, and precision guidance for writing a CC prompt's `Change:` section]); 2026-09-16 (Section 6a [new — no dollar amounts in dataforge-standards, public repo]; 2026-09-05 restructure — see 3d "Read the Docs" [new explicit command], Section 4 [Path A/B fork for CC prompts vs. direct Claude Code edits, corrected to reflect chat-drafts-code-changes as the common case], Section 14 [consolidated "Update the Docs" procedure, absorbing former 14/16/17, with an explicit Case 1/2 fork mirroring Section 4 and a formal chat→Claude Code→chat handoff loop for the Session Summary])
 
 ---
 
@@ -20,13 +20,15 @@ Milwaukee, WI — freelance developer / AI consultant
 
 **One repo = one docs folder = one DecisionLog prefix, always.** Client relationships are tracked only in Notion (a Client field/relation on the Projects database) — never encoded in repo names, `dataforge-standards` subfolder names, or DecisionLog prefixes. A single client can have multiple, unrelated projects; each still gets its own row here and its own row in Notion. See Section 13a for what to do when a new project starts under an existing client.
 
-| Project | Client (if applicable) | Stack | Status | Notion Page |
-|---------|------------------------|-------|--------|-------------|
-| UP Golf PWA | — | React + Vite + Firebase | Active | [link] |
-| Club Golf | — | React + Vite + Firebase | Active | [link] |
-| AFAS | — | Azure Functions + Python + Azure SQL + Power BI | Active | [link] |
-| Kids HQ | — | Google Apps Script + Claude API + Google Sheets | Active | [link] |
-| TNPL | — | React + Vite + Firebase | Active | [link] |
+| Project | Client (if applicable) | Stack | Status | Docs Repo | Notion Page |
+|---------|------------------------|-------|--------|-----------|-------------|
+| UP Golf PWA | — | React + Vite + Firebase | Active | Public | [link] |
+| Club Golf | — | React + Vite + Firebase | Active | Public | [link] |
+| AFAS | — | Azure Functions + Python + Azure SQL + Power BI | Active | **Private** | [link] |
+| Kids HQ | — | Google Apps Script + Claude API + Google Sheets | Active | Public | [link] |
+| TNPL | — | React + Vite + Firebase | Active | Public | [link] |
+
+**Docs Repo** says which repo holds the project's docs folder: **Public** = `dataforge-standards`, **Private** = `dataforge-standards-private` (Section 3a). It decides how chat fetches the docs (Section 3b), which repo a doc update commits to (Section 14d), and is set once at kickoff (Section 13).
 
 *(MicroSynergies sub-projects — `ask-the-docs`, `tech-team-wiki`, `knowledge-hub` — are currently inactive. Add rows here individually if/when work resumes, following Section 13a — do not add a single combined "MicroSynergies" row.)*
 
@@ -36,26 +38,44 @@ Every project above carries a **Status**, one of:
 
 - **Active** — regularly worked on. Staleness in its docs is a real problem worth flagging in a docs audit.
 - **Paused** — no near-term work planned, but not abandoned. Mark it here *and* in the project's own SessionStarter header (e.g. `**Status:** Paused as of 2026-07-23 — no active work planned; see ProjectRoadmap for what's left`). A Paused project's stale docs are expected, not a bug — a docs audit should check that the Paused marker itself is present and accurate, not flag the staleness underneath it.
-- **Archived** — fully wound down. The code repo may itself be archived or deleted; the docs folder stays in `dataforge-standards` as the historical record regardless.
+- **Archived** — fully wound down. The code repo may itself be archived or deleted; the docs folder stays in its docs repo (public or private, per the Docs Repo column) as the historical record regardless.
 
 **Don't infer Paused or Archived from staleness alone.** A project that simply hasn't had "Update the docs" run in a while is still Active with overdue docs — that's a real gap to fix, not a status to relabel. Only mark Paused/Archived on an explicit statement that work has actually stopped.
 
-**Keep this table and Section 3a's folder tree in sync** — every folder under `dataforge-standards` has a row here, and every row here has a folder. Section 3b's existing self-check (comparing the live fetch table against the Instructions-field bootstrap) is the natural place to also catch a folder/table mismatch, the same class of gap that let TNPL sit outside Section 3a's tree for a while after its row was added here.
+**Keep this table and Section 3a's folder trees in sync** — every project folder in either docs repo has a row here, every row here has a folder, and the folder lives in the repo the Docs Repo column names. Section 3b's existing self-check (comparing the live fetch table against the Instructions-field bootstrap) is the natural place to also catch a folder/table mismatch, the same class of gap that let TNPL sit outside Section 3a's tree for a while after its row was added here.
 
 ---
 
 ## 3. Session Startup — Required Every Session
 
-### 3a. Doc storage — dataforge-standards repo
-All project documentation lives in the **public** `dataforge-standards` GitHub repo
-(github.com/Whit19/dataforge-standards), not in the private code repos.
-This allows Claude to fetch docs directly via raw GitHub URLs with no authentication.
+### 3a. Doc storage — two docs repos, public and private
+Project documentation lives in one of two dedicated docs repos, never in the
+code repos. Which one is set per project by Section 2's **Docs Repo** column.
+
+- **`dataforge-standards`** (github.com/Whit19/dataforge-standards) — **public**.
+  Holds the Master Protocol, the Kickoff template, and the docs of every
+  project whose docs are fine to be public. Chat fetches these with plain
+  `curl` against raw GitHub URLs, with no authentication (3b-1).
+- **`dataforge-standards-private`** (github.com/Whit19/dataforge-standards-private)
+  — **private**. Holds only the docs folders of projects whose docs must not
+  be public (currently: AFAS). Same per-project folder layout and the same 7
+  files. Chat cannot `curl` these (a private raw URL returns 404 without a
+  token), so it reads them through the claude.ai GitHub integration instead
+  (3b-2).
+
+**Why two repos instead of one:** GitHub visibility is per repo, not per
+folder. There is no way to make one folder of a public repo private.
+
+**The Master Protocol and Kickoff template stay only in the public repo.**
+They hold no project-private content, and keeping one copy avoids a second
+copy to drift. Every project, private or not, `curl`s the Master Protocol
+from the public repo.
 
 ```
-dataforge-standards/                    ← public repo
+dataforge-standards/                    ← PUBLIC repo
 ├── MASTER_CLAUDE_PROTOCOL.md           ← root; fetched by all projects
 ├── NEW_PROJECT_KICKOFF.md              ← root; used before a project folder exists
-├── up-golf-pwa/                        ← one subfolder per project
+├── up-golf-pwa/                        ← one subfolder per public-docs project
 │   ├── SessionStarter.md
 │   ├── TechnicalArchitecture.md
 │   ├── ProjectRoadmap.md
@@ -65,26 +85,43 @@ dataforge-standards/                    ← public repo
 │   └── TimeLog.md
 ├── club-golf/
 │   └── ...
-├── AFAS/
-│   └── ...
 ├── Kids_HQ/
 │   └── ...
 └── TNPL/
     └── ...
+
+dataforge-standards-private/            ← PRIVATE repo
+└── AFAS/                               ← one subfolder per private-docs project
+    ├── SessionStarter.md
+    └── ... (same 7 files)
 ```
 
-**Casing matters — these are literal folder names in a raw GitHub URL.**
-`AFAS/` is capitalized (confirmed live, repeatedly, via direct fetch — a
-lowercase `afas/` 404s). If a project's Claude Project Instructions field
-disagrees with the actual repo casing, trust the repo and fix the
+**Casing matters — these are literal folder names.** `AFAS/` is capitalized
+(a lowercase `afas/` 404s on the public side and won't match the folder
+picker on the private side). If a project's Claude Project Instructions
+field disagrees with the actual repo casing, trust the repo and fix the
 Instructions field, not the other way around.
 
-Private code repos (e.g. `up-golf-pwa`) contain only source code — no docs.
+**Moving a project between repos is a deliberate operation, not just a
+`git mv`.** Deleting a folder from the public repo removes it from the
+current tree only: every past commit, and therefore every past version of
+those docs, stays readable in the public repo's history. Making a project's
+docs private for real means copying the folder into the private repo *and*
+purging it from the public repo's history (e.g. `git filter-repo --path
+AFAS/ --invert-paths`, then a force-push), or accepting that the history
+stays exposed. Same caveat Section 6a already notes for dollar figures.
+
+Code repos (e.g. `up-golf-pwa`) contain only source code — no docs.
 Client-level reference MDs (non-code) stay in OneDrive under
 `C:\Users\tjunk\OneDrive\Documents\_DATAFORGE\_CLIENTS\[ClientName]\`.
 These are uploaded manually when needed; they are not fetched via URL.
 
 ### 3b. Fetching docs at session start
+How chat gets the 7 project docs depends on the project's Docs Repo
+(Section 2). **The Master Protocol is always fetched the same way (3b-1's
+`curl`), first, for every project.**
+
+#### 3b-1. Public-docs projects — `curl` from raw GitHub URLs
 Claude fetches all docs at the start of every session using `curl` via the
 bash tool, using the raw GitHub URLs configured in each Claude Project's
 Instructions field. No manual uploads are needed or expected.
@@ -161,6 +198,56 @@ bootstrap version of this (URLs + fetch command + "curl not web_fetch" +
 "this file wins on disagreement") — not the full prose of this section.
 Update the URLs there if a file is renamed or moved.
 
+#### 3b-2. Private-docs projects — claude.ai GitHub integration (project knowledge)
+`curl` can't reach `dataforge-standards-private`, and no GitHub token ever
+goes into Project Instructions or any doc (Section 6). Chat reads private
+docs through the **claude.ai GitHub integration** instead:
+
+**One-time setup per private project:**
+1. In GitHub, make sure the Claude GitHub App has access to
+   `dataforge-standards-private` (either "All repositories" or that repo
+   selected).
+2. In the project's Claude Project, go to Project knowledge → **+** →
+   **GitHub** → pick `Whit19/dataforge-standards-private` → in the file
+   browser, select **only that project's folder** (e.g. `AFAS/`). Never add
+   the whole private repo to one project's knowledge: other private
+   projects' docs would leak into it.
+3. Project Instructions get the private-variant bootstrap snippet (below).
+
+**Every session:**
+1. **Before starting the chat, Tom clicks "Sync now"** on the repo in
+   Project knowledge. The integration holds a synced copy, not a live view,
+   and does not update itself on push. Unsynced = stale docs, with no
+   error, the same failure mode that made `web_fetch` unacceptable in 3b-1.
+2. Claude `curl`s `MASTER_CLAUDE_PROTOCOL.md` from the public repo (3b-1's
+   command) — first, as always.
+3. Claude reads the 7 project docs from project knowledge (not from a URL).
+4. **Staleness check — required, because Claude can't see whether a sync
+   happened.** Claude's startup confirmation (3c) must include
+   SessionStarter.md's `Last updated:` date, so Tom can spot a missed sync at
+   a glance. If any of the 7 files is missing from project knowledge, stop
+   and tell Tom, same as a failed fetch in 3b-1.
+
+**Private-variant bootstrap snippet (Project Instructions):**
+- The single `curl` URL + command for `MASTER_CLAUDE_PROTOCOL.md` from the
+  public repo, plus the "curl not web_fetch" rule for that one file.
+- A line: "This project's 7 docs are in Project knowledge, synced from
+  `Whit19/dataforge-standards-private/[Project]/` — read them from there; do
+  not try to `curl` them."
+- A line: "In your first reply, state SessionStarter.md's `Last updated:`
+  date."
+- The "MASTER_CLAUDE_PROTOCOL.md is authoritative once loaded" line.
+
+Same minimal-bootstrap rule and same self-check as 3b-1 apply: no policy
+prose in the snippet, and after loading this file, compare against the
+snippet and flag any disagreement.
+
+**If the GitHub integration fails** (the repo won't show in the picker, or
+syncs but the files don't show up — a known failure mode for private repos
+on personal accounts), fall back to uploading the 7 files to Project
+knowledge by hand from the local clone, and tell Tom the integration needs
+fixing. Don't fall back to making the folder public.
+
 ### 3c. Session startup prompt template
 Claude fetches all docs automatically from the URLs in Project Instructions.
 Tom only needs to state the session focus:
@@ -171,6 +258,10 @@ Today's focus: [1-2 sentence goal]
 
 Claude responds with: "[Project] docs loaded. [One sentence current status from
 SessionStarter]. Ready."
+
+For a private-docs project (3b-2), Claude also states the sync date:
+"[Project] docs loaded from project knowledge (SessionStarter last updated
+YYYY-MM-DD). [One sentence current status]. Ready."
 
 ### 3d. "Read the Docs" — the explicit, on-demand command
 
@@ -195,11 +286,22 @@ must:
    [note anything that changed since this session started, or 'no changes
    since session start']."
 
-**This works identically whether the session is Claude.ai chat or Claude
-Code** — both have `curl`/fetch access to the public repo. A Claude Code
+**For public-docs projects this works identically in Claude.ai chat and
+Claude Code** — both have `curl` access to the public repo. A Claude Code
 session with a local clone may use `git pull` + direct file reads instead
 of `curl`, as long as it actually reads live content rather than trusting
 what's already in context.
+
+**For private-docs projects (3b-2), chat can't re-fetch on its own.**
+Claude can't trigger a GitHub sync, so "Read the docs" in chat means:
+1. Re-`curl` the Master Protocol (public, as always).
+2. Ask Tom to click "Sync now" on the repo in Project knowledge, and wait
+   for him to confirm.
+3. Re-read the 7 files from project knowledge and confirm as in step 3
+   above, including SessionStarter's `Last updated:` date.
+
+Claude Code is unaffected: it uses `git pull` on its local
+`dataforge-standards-private` clone + direct file reads, same as public.
 
 **Do not treat "Read the docs" as a no-op just because docs were already
 loaded this session.** The whole reason Tom says it explicitly, mid-session,
@@ -210,7 +312,7 @@ entire purpose of the command.
 
 ## 4. How Code Is Delivered — Claude Code (CC) Prompts
 
-*Scope note: this section governs changes to project source code (private repos). End-of-session updates to the 7 `dataforge-standards` MD docs follow their own workflow — see Section 14.*
+*Scope note: this section governs changes to project source code (private repos). End-of-session updates to the 7 MD docs in the docs repos (`dataforge-standards` / `dataforge-standards-private`) follow their own workflow — see Section 14.*
 
 ### 4a. Which path applies — check this first
 
@@ -361,19 +463,21 @@ practice that's chat more often than not.
 
 *This section covers only the mechanics of **how** a doc update gets written to disk. For **when** this runs, **what else** happens alongside it (Session Summary, commit message, Notion), and the full ordered procedure, see Section 14 — this section is one step inside that procedure, not a standalone trigger.*
 
-**Default path — Claude Code session with a local `dataforge-standards` clone:**
+**Which repo:** write to the docs repo Section 2's Docs Repo column names for this project — `dataforge-standards` (public) or `dataforge-standards-private`. Keep a local clone of each side by side under `C:\Dev_Projects\`. Everything below applies identically to both.
+
+**Default path — Claude Code session with a local clone of the project's docs repo:**
 1. Tom gives Claude Code a plain-language summary of what happened this session — facts only. No assumed line numbers, no assumed "current text reads X" snippets, no pre-assigned AD/PD/ISSUE/BM numbers. Can be typed directly into Claude Code, or pasted in from a Claude.ai chat conversation that did the actual design/analysis work — see Section 14c for the formal version of this handoff (the Session Summary file).
 2. Claude Code reads each affected file's **current, live content** directly — via its own file tools against the local clone — before writing anything to it.
 3. Claude Code determines the next-available AD/PD/ISSUE/BM number itself, by checking the live file at write time — **but first confirm the project actually numbers that file's entries at all.** The `grep -oE "^### (AD|PD|DD|BM|ISSUE)-[0-9]+" *.md | sort -t- -k2 -n -u | tail -20` pattern assumes per-entry `PREFIX-NNN` headers; not every project's files follow it (e.g. AFAS's DecisionLog logs decisions in session-grouped tables with no per-decision ID, and AFAS's BestMethods uses plain titles with no BM-NNN at all). When a project deviates, match that project's own established convention rather than forcing this template onto it — don't invent numbering a project has never used. Numbers (where they exist) are never pre-assigned by Tom in the summary — see the rationale below for why.
 4. Claude Code writes the changes directly to disk. No intermediate `CC_*.md` prompt file is generated for docs updates — same reasoning as Path A in Section 4a: this session already has the file open, so an intermediate artifact would be pure overhead.
-5. Once Tom says to proceed, Claude Code commits and pushes `dataforge-standards` directly, following Section 5d's branch discipline and using the commit message format from Section 14e.
+5. Once Tom says to proceed, Claude Code commits and pushes the project's docs repo directly, following Section 5d's branch discipline and using the commit message format from Section 14e.
 6. **Notion does not sync automatically** when this happens in Claude Code — see Section 14f. Do a short Claude.ai chat check-in afterward if the Notion row needs updating for this session, or update it by hand.
 
 **Fallback path — Claude.ai chat only, no Claude Code available in the thread:** generate one CC prompt MD file per changed doc (Section 4's format/naming — `CC_[ShortDescription].md`), for Tom to paste into a separate Claude Code session, which writes to disk and commits. Use this only when there's no Claude Code session to write directly in.
 
 **Why direct writing is the default now:** the original flow had Tom pre-drafting CC prompts (in a chat session, working from that session's own memory of file state) with specific AD/PD/ISSUE/BM numbers already baked in, while a separate Claude Code session was independently writing to the same files in parallel. That's a race condition, not a file-count problem — two different bugs found this way got assigned the same ISSUE number, and a batch of BestMethods entries were prompted to insert at a number three sessions' worth of entries had already passed. Direct writing collapses this to one point where "what's the next number" gets decided, immediately before it's used, so there's nothing to go stale.
 
-No manual re-upload to Claude Project needed either way. GitHub commit = live for next session.
+No manual re-upload to Claude Project needed either way. For public-docs projects, GitHub commit = live for next session. For private-docs projects, the commit is live only once Tom clicks "Sync now" in Project knowledge (Section 3b-2) — so after pushing to `dataforge-standards-private`, Claude Code ends with a one-line reminder: "Pushed — click Sync now in the [Project] Claude Project before the next chat."
 
 **Do not rely on screenshots to capture updated MD content — always get the text.**
 
@@ -383,12 +487,13 @@ No manual re-upload to Claude Project needed either way. GitHub commit = live fo
 - **No screenshots for critical info** — tokens, API keys, emails, IDs must be copy/pasted as text, never captured in images.
 - **Keep SessionStarter lean** — it is loaded every session and consumes tokens. Link to other docs for detail.
 - **DecisionLog is append-only** — never edit or delete past entries; mark superseded decisions as `Superseded by [ID]`.
-- **Every doc carries a dated header near the top** — `Last updated: YYYY-MM-DD` (a short session note, e.g. `(Session N)`, is encouraged but not required). ISO date, not a prose month or a slash-formatted date. SessionStarter.md additionally carries the `**Protocol:** Load MASTER_CLAUDE_PROTOCOL.md before this file.` / `Repo: github.com/Whit19/dataforge-standards` lines right under its title — every project's SessionStarter must have both; a new project's kickoff should include them from the start rather than discovering the gap later.
+- **Every doc carries a dated header near the top** — `Last updated: YYYY-MM-DD` (a short session note, e.g. `(Session N)`, is encouraged but not required). ISO date, not a prose month or a slash-formatted date. SessionStarter.md additionally carries the `**Protocol:** Load MASTER_CLAUDE_PROTOCOL.md before this file.` / `Repo: github.com/Whit19/dataforge-standards` lines right under its title (`dataforge-standards-private` for a private-docs project) — every project's SessionStarter must have both; a new project's kickoff should include them from the start rather than discovering the gap later.
 
 ### 5d. Git Branch Discipline — all repos
 
-**Applies to every repo Claude Code commits to — `dataforge-standards`
-and every private project repo (AFAS, etc.) alike.** This section
+**Applies to every repo Claude Code commits to — `dataforge-standards`,
+`dataforge-standards-private`, and every private code repo (AFAS, etc.)
+alike.** This section
 exists because CC has, on more than one occasion, committed real
 session work to a newly created feature/docs branch instead of `main`,
 without being asked to — orphaning already-correct, already-tested
@@ -417,7 +522,8 @@ there or unilaterally switching and proceeding.
 
 **Rationale:** This project has no CI/CD pipeline — a commit to a
 branch other than `main` does not get deployed, does not show up in
-next-session's `curl` fetch of the docs repo, and is invisible to any
+next-session's `curl` fetch or GitHub-integration sync of the docs repo
+(both read `main`), and is invisible to any
 future session unless someone happens to notice it in GitHub's branch
 list. The cost of checking `git branch --show-current` before every
 commit is trivial; the cost of a silently orphaned branch has already
@@ -433,16 +539,23 @@ required two rounds of manual cleanup this week alone.
 - **`.env` and `local.settings.json` are always in `.gitignore`** — confirm before first commit on any project
 - **`serviceAccountKey.json` is never committed** — delete after use
 - When referencing a key/token in docs, use the variable name only: e.g. `ANTHROPIC_API_KEY` — never the value
+- **A private docs repo is not a place for secrets either.** `dataforge-standards-private` follows every rule above exactly like the public repo; private limits who can read it, it doesn't make it a vault
+- **Never put a GitHub token in Project Instructions** to let `curl` reach a private repo — private docs are read via the GitHub integration (Section 3b-2)
 
 ---
 
-## 6a. No Dollar Amounts — dataforge-standards is a Public Repo
+## 6a. No Dollar Amounts in Docs Repos
 
 **Never write a dollar amount, account balance, transaction value, net
 worth figure, or any other currency figure into any md file in the
 `dataforge-standards` repo.** This repo is public (Section 3a) — specific
 financial figures don't belong there even though the rest of the project
 detail does.
+
+**This rule currently applies to `dataforge-standards-private` too.**
+Making AFAS's docs private reduces the exposure, but relaxing this rule for
+the private repo is a separate decision Tom hasn't made. Until he says
+otherwise, write qualitatively in both repos.
 
 - Use qualitative language instead of a figure: "a large deposit," "the
   mortgage balance," "reconciled to the penny" (without the actual numbers
@@ -620,9 +733,13 @@ to paste into a new Claude.ai chat — it walks through every item below
 interactively and generates the MD files and Project Instructions block
 for you.
 
-- [ ] Create GitHub repo (private) — source code only, no docs folder needed
-- [ ] Create project subfolder in `dataforge-standards` repo — add all 7 standard MD files and commit
-- [ ] Create Claude Project in claude.ai — paste raw GitHub URLs for all 7 docs + master protocol into Project Instructions field
+- [ ] **Decide docs visibility: Public or Private** — the kickoff prompt asks this explicitly; don't default silently. Choose Private when the docs would carry anything that shouldn't be world-readable: client-confidential detail, personal financial data, internal architecture a client wouldn't want published. Record it in Section 2's Docs Repo column.
+- [ ] Create GitHub code repo (private) — source code only, no docs folder needed
+- [ ] Create project subfolder in the chosen docs repo (`dataforge-standards` for Public, `dataforge-standards-private` for Private) — add all 7 standard MD files and commit
+- [ ] Create Claude Project in claude.ai and set up doc access per Section 3b:
+  - **Public:** paste raw GitHub URLs for all 7 docs + master protocol into Project Instructions (3b-1 bootstrap)
+  - **Private:** add only `dataforge-standards-private/[Project]/` to Project knowledge via the GitHub integration, then paste the private-variant bootstrap (3b-2) into Project Instructions
+- [ ] Add a row to Section 2's table (including Docs Repo) and the project's folder to Section 3a's tree for the right repo
 - [ ] Confirm `.gitignore` covers `.env`, `local.settings.json`, `node_modules` — do NOT gitignore the whole `.claude` folder if the project uses any project-level Claude Code Skills (see Section 13b); those should stay committed
 - [ ] Add project-level Claude Code Skills if applicable (e.g. `pwa-firebase-rules` for React/Vite/Firebase projects) — see Section 13b
 
@@ -688,8 +805,9 @@ list with the update condition for each:
 ### 14b. Which case applies — same fork as Section 4a, applied to docs
 
 Just as important to get right here as it is for code, and for the same
-underlying reason: **Claude.ai chat has no git write access to
-`dataforge-standards`** (it can `curl`/read raw files, but cannot commit)
+underlying reason: **Claude.ai chat has no git write access to either docs
+repo** (it can `curl` the public one or read synced project knowledge for
+the private one, but cannot commit to either)
 — so which case applies determines whether a handoff step is even possible
 to skip.
 
@@ -748,8 +866,8 @@ history and the doc files themselves are.
 ### 14d. Write the files
 
 Follow Section 5b's mechanics exactly: **default is a Claude Code session
-with a local `dataforge-standards` clone reading live content and writing
-directly to disk** (no intermediate `CC_*.md` prompt file). If the session
+with a local clone of the project's docs repo (public or private, per
+Section 2) reading live content and writing directly to disk** (no intermediate `CC_*.md` prompt file). If the session
 originated in chat (Case 2), the "plain-language summary" 5b step 1
 describes **is** the Session Summary file from 14c — Claude Code reads it,
 then reads each affected file's live content itself exactly as 5b already
@@ -758,8 +876,10 @@ instructions to apply without checking.
 
 No Claude Project re-upload needed either way — Claude fetches latest via
 URL at next session start (or via an explicit "Read the docs," Section 3d).
+For a private-docs project, "latest" means "as of Tom's last Sync now" —
+see 5b's post-push reminder.
 
-Once Tom says to proceed, commit and push `dataforge-standards` directly,
+Once Tom says to proceed, commit and push the project's docs repo directly,
 following Section 5d's branch discipline (confirm `main` before committing)
 and the commit message format in 14e below.
 
@@ -879,7 +999,8 @@ the link, don't rely on the one-line summary alone.
 - Docs: see 14g in full — don't update/ask-to-update outside the explicit trigger; chat can't write the repo, so a Case 2 doc handoff (14c) always goes through Claude Code, but chat's own Session Summary draft goes to Notion immediately, no round trip
 - Code: never make changes unless explicitly asked — no proactive fixes, no "while I'm here" edits
 - Security: never write sensitive values into any file or chat response, never read them from screenshots — Section 6
-- Session start: never start working before all session docs are fetched via `curl` (not `web_fetch`) — Section 3b
+- Session start: never start working before all session docs are loaded — via `curl` (not `web_fetch`) for public-docs projects, via synced project knowledge for private ones (with SessionStarter's date stated) — Section 3b
+- Private docs: never `curl` a private repo with a token, never add the whole private repo to one project's knowledge, never move a project public→private without dealing with the public repo's history — Sections 3a, 3b-2, 6
 - Debugging: never stack multiple speculative changes at once — Section 10
 - Firestore: never inline collection/doc refs outside `firestorePaths.js` — Section 8
 - PowerShell: never use `&&` chaining — Section 7

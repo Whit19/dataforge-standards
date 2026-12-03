@@ -1,6 +1,6 @@
 # Master Claude Protocol — DataForge
 **Apply this to every Claude Project and every session. No exceptions.**
-Last updated: 2026-12-03 (public/private docs split — Section 2 [Docs Repo column], 3a [two docs repos; AFAS moved to private `dataforge-standards-private`], 3b [3b-1 public curl fetch / 3b-2 private GitHub-integration fetch], 3d [private-project variant], 5b/5d/14b/14d [commit to whichever docs repo holds the project], 6a [scope clarified], 13 [visibility decision at kickoff]); 2026-10-14 (post-audit protocol additions — Section 2a [new, Project Lifecycle States + Status column], Section 5c [dated-header standard], Section 9a/9b [new, Google Apps Script and Azure Functions + SQL rule sets], Section 11 [prefix registry widened to cover Issue Prefix and BestMethods Numbering, uniqueness rule added after fixing a real AFAS/HQ Dashboard ISSUE- collision], Section 12 [optional Type/Priority fields, pointer to Section 11's registry instead of a second table]); 2026-09-29 (Section 4b [added a mirror note pointing at the `cc-prompt-structure` Claude.ai skill, rule 4 requiring project rules to be copied into a CC prompt's `Rules:` section verbatim rather than referenced, and precision guidance for writing a CC prompt's `Change:` section]); 2026-09-16 (Section 6a [new — no dollar amounts in dataforge-standards, public repo]; 2026-09-05 restructure — see 3d "Read the Docs" [new explicit command], Section 4 [Path A/B fork for CC prompts vs. direct Claude Code edits, corrected to reflect chat-drafts-code-changes as the common case], Section 14 [consolidated "Update the Docs" procedure, absorbing former 14/16/17, with an explicit Case 1/2 fork mirroring Section 4 and a formal chat→Claude Code→chat handoff loop for the Session Summary])
+Last updated: 2026-12-03 (public/private docs split — Section 2 [Docs Repo column], 3a [two docs repos; AFAS moved to private `dataforge-standards-private`], 3b [3b-1 public curl fetch / 3b-2 private GitHub-integration fetch], 3d [private-project variant], 5b/5d/14b/14d [commit to whichever docs repo holds the project], 6a [scope clarified; rule confirmed for the private repo too, Tom's decision], 13 [visibility decision at kickoff]); 2026-10-14 (post-audit protocol additions — Section 2a [new, Project Lifecycle States + Status column], Section 5c [dated-header standard], Section 9a/9b [new, Google Apps Script and Azure Functions + SQL rule sets], Section 11 [prefix registry widened to cover Issue Prefix and BestMethods Numbering, uniqueness rule added after fixing a real AFAS/HQ Dashboard ISSUE- collision], Section 12 [optional Type/Priority fields, pointer to Section 11's registry instead of a second table]); 2026-09-29 (Section 4b [added a mirror note pointing at the `cc-prompt-structure` Claude.ai skill, rule 4 requiring project rules to be copied into a CC prompt's `Rules:` section verbatim rather than referenced, and precision guidance for writing a CC prompt's `Change:` section]); 2026-09-16 (Section 6a [new — no dollar amounts in dataforge-standards, public repo]; 2026-09-05 restructure — see 3d "Read the Docs" [new explicit command], Section 4 [Path A/B fork for CC prompts vs. direct Claude Code edits, corrected to reflect chat-drafts-code-changes as the common case], Section 14 [consolidated "Update the Docs" procedure, absorbing former 14/16/17, with an explicit Case 1/2 fork mirroring Section 4 and a formal chat→Claude Code→chat handoff loop for the Session Summary])
 
 ---
 
@@ -552,10 +552,11 @@ worth figure, or any other currency figure into any md file in the
 financial figures don't belong there even though the rest of the project
 detail does.
 
-**This rule currently applies to `dataforge-standards-private` too.**
-Making AFAS's docs private reduces the exposure, but relaxing this rule for
-the private repo is a separate decision Tom hasn't made. Until he says
-otherwise, write qualitatively in both repos.
+**This rule applies to `dataforge-standards-private` too — Tom's decision,
+2026-12-03.** Making AFAS's docs private reduces the exposure, but it does
+not relax this rule: write qualitatively in both repos. Figures live in the
+project's own data stores (for AFAS, FinanceDB / Power BI), never in md
+files.
 
 - Use qualitative language instead of a figure: "a large deposit," "the
   mortgage balance," "reconciled to the penny" (without the actual numbers

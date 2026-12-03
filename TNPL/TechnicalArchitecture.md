@@ -118,6 +118,7 @@ Constants: `functions/paths.js` is the single source of collection names and sta
 
 ## Publish, admin edits, and weekly automation — implemented and deployed
 - `editPairings` (admin) — swap players, move a player, bench a player, replace a benched slot, move or create a match, undo the last edit; every edit is dry-run-previewable before it writes.
+- `pairingRuns/{weekId}.unplaced` is a snapshot frozen at `generatePairings` time, not a live view — `PairingDraft.jsx` merges in, client-side only, any player from the week's live `availabilityById` with `canPlay: true` who isn't already placed and isn't already in the engine's `unplaced`, tagged `late_available` (TP-095). That merged list feeds the attention section's Place rows, the Available/Unplaced tiles, and `PlayerSheet.jsx`'s Replace/Create-match candidates — the only thing that was ever missing for a late add was a candidate to click; `editPairings`'s ops accept any roster id with no eligibility check.
 - `publishPairings` — moves a week `pairing_draft` → `matches_set` and emails players their match; refuses if any group is short a player (never sends a non-foursome).
 - `setPairingHold` — admin can hold a week so the Wednesday auto-send skips it.
 - `finalizePairings` — moves a week `matches_set` → `in_progress` (Thursday morning); same short-match refusal.

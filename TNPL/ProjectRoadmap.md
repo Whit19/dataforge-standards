@@ -75,6 +75,7 @@
 - [x] Players page: admin-only Select mode + "Email selected" (admin in To, selected players in Bcc), mirroring the existing Text-selected pattern (TP-093)
 - [x] Availability stays changeable through `pairing_draft`, up to `pairingsSentAt` (Wed 5 PM, not Wed 9 AM) — late changes email the admin to review the draft; the manual Wednesday reminder bug is fixed too (TPI-055, TP-094)
 - [x] Admin Pairing Draft page can now place a player who became available after the draft was built — merged into the Place/Replace/Create-match candidates instead of only the engine's frozen unplaced list (TPI-056, TP-095)
+- [x] A match created or edited after finalize already ran no longer gets stuck `scheduled`/un-scoreable — any edit now catches it up to the week's own status (TPI-057, TP-096)
 - [ ] Show the Monday auto-lock / open-on-lock behavior in Settings' Automatic messages panel (TPI-050)
 - [ ] Re-date the weekly-loop rehearsal before ~Dec 2, 2026 (TPI-052)
 - [ ] Optional cleanup: make Rankings use `useSeasonStandings` instead of its own inline copy of the same logic (TP-083)

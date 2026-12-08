@@ -122,7 +122,7 @@ Each entry has:
 - claude-haiku — faster/cheaper but less reliable JSON and weaker summarization
 - claude-opus — more capable but significantly more expensive for daily auto-runs
 
-**Status:** Active. Update model string when newer versions are available.
+**Status:** Superseded by AD-33 (2026-12-08).
 
 ---
 
@@ -758,6 +758,18 @@ under the ceiling.
 
 ---
 
+### AD-33 — Claude Model: claude-sonnet-5-5, Thinking Kept Off via `between_tools`
+
+**Decision:** Briefing generation uses `claude-sonnet-5-5`, held in one top-level `CLAUDE_MODEL` const in `SportsEmailScanner.gs`. The request sends `thinking: { type: "between_tools" }` and `output_config: { effort: "medium" }`, with `max_tokens` raised from 4000 to 8000. The response is read from the first `content` block whose `type` is `"text"`, not from `content[0]` or by joining every block. If there's no text block, the full body and `stop_reason` are logged and the usual `storeSummary` error is stored. A `stop_reason` of `max_tokens` is logged as "Claude briefing truncated at max_tokens" before `JSON.parse`.
+
+**Rationale:** Sonnet 5.5 thinks adaptively when `thinking` is omitted (Sonnet 4.5 didn't). `between_tools` keeps the old no-thinking behavior and keeps the call well inside the Apps Script execution limit. `{ type: "disabled" }` returns a 400 on Sonnet 5.5, and `between_tools` is accepted only at effort `high` or below. The new tokenizer uses roughly 30% more tokens for the same text, so 4000 risked truncating the briefing JSON. The response can now start with a `thinking` block, so code that assumes `content[0]` is text breaks.
+
+**Alternatives Considered:** Leaving `thinking` unset (adaptive): slower and riskier against the execution limit for a simple extraction task. `{ type: "disabled" }`: rejected with a 400.
+
+**Status:** Active. Commit 5d9bcfb. Supersedes AD-08.
+
+---
+
 ## Session Notes
 
 > Add entries when decisions are made, revisited, or reversed.
@@ -793,3 +805,4 @@ under the ceiling.
   deployed," were confirmed already live — corrected in this pass rather
   than left inaccurate.
 - **Session — 2026-10-19:** Fixed the Gmail query builder so phrase-type sender matches are quoted and also searched in Subject (AD-32, HQI-036). Also closed HQI-006 (Email History refetch after Refresh), a dashboard-only fix with no new decision ID.
+- **Session — 2026-12-08:** Moved briefing generation from `claude-sonnet-4-5` to `claude-sonnet-5-5` (AD-33, superseding AD-08). Thinking stays off via `between_tools`, `max_tokens` is now 8000, and the response parser reads the first text block.

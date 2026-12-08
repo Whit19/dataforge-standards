@@ -5,7 +5,11 @@ Repo: github.com/Whit19/dataforge-standards
 ## ⚠ Deployment Account — Read This First
 Always deploy the Web App from `tjunker9@gmail.com` — that's the account whose Gmail inbox the script actually scans. Deploying from any other Google account silently binds the deployment to that account instead (Apps Script's "Execute as: Me" locks to whoever was logged in at Deploy time), with no error until Refresh Briefing is clicked later. See IssuesTracker HQI-016 / DecisionLog AD-19 for the full diagnosis.
 
-## Current Status (as of 2026-10-19 session)
+## Current Status (as of 2026-12-08 session)
+
+Moved briefing generation from `claude-sonnet-4-5` to `claude-sonnet-5-5` (AD-33, BM-39). Thinking stays off via `between_tools` at effort `medium`, `max_tokens` is now 8000, and the parser reads the first text block and logs `max_tokens` truncation. Deployed and confirmed working by Tom. Commit 5d9bcfb.
+
+### Previous status (2026-10-19 session)
 
 Short follow-up session: fixed the sports Gmail query so multi-word sender matches (e.g. `Top Center Lacrosse`) are quoted and also searched in Subject (AD-32, HQI-036) — sports scan went from 2 threads to a normal count and coach emails now reach Email History. Also closed HQI-006 (Email History now refetches after Refresh Briefing). Both deployed and confirmed by Tom. Reminder: edits to `SportsEmailScanner.gs` in git must be pasted into Apps Script and redeployed (BM-38).
 
@@ -156,7 +160,7 @@ Existing pre-Child-model settings auto-migrate into an `(unsorted)` default Acti
 
 ## Key Technical Decisions & Fixes (full detail in DecisionLog.md / IssuesTracker.md)
 
-- **Claude API lives in GAS, not the browser** — CORS. Model: `claude-sonnet-4-5`, `max_tokens: 4000`.
+- **Claude API lives in GAS, not the browser** — CORS. Model: `claude-sonnet-5-5` (`CLAUDE_MODEL` const), `max_tokens: 8000`, thinking off via `between_tools` (AD-33).
 - **Calendar events sent to GAS via GET param** (not POST) — CORS again.
 - **ICS calendar fetching moved server-side through GAS** — the old browser-side 3-proxy waterfall (allorigins/corsproxy.io/codetabs) became unreliable in production; `UrlFetchApp` has no CORS restriction and doesn't depend on third-party proxy uptime. (AD-10)
 - **Settings sync to a GAS-backed Sheet**, in addition to localStorage, so a new browser only needs the Web App URL to pull everything back down. The Anthropic key is explicitly stripped before anything gets written there. (AD-11)

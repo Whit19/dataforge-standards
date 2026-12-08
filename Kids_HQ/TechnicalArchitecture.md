@@ -80,8 +80,8 @@
           ▼                     ▼                            ▼
  ┌─────────────────┐  ┌──────────────────┐         ┌──────────────────────┐
  │  Gmail API      │  │ Anthropic API     │         │ Google Sheets         │
- │  (via GAS       │  │ claude-sonnet-4-5 │         │ "Game Day HQ"         │
- │  GmailApp)      │  │ max_tokens: 4000  │         │                       │
+ │  (via GAS       │  │ claude-sonnet-5-5 │         │ "Game Day HQ"         │
+ │  GmailApp)      │  │ max_tokens: 8000  │         │                       │
  │                 │  │ Returns JSON      │         │ Per category (Sports/ │
  │  Query: ALL     │  │ briefing object,  │         │ School), 4 tabs each: │
  │  senders across │  │ now with childIds │         │ - {Cat}Emails         │

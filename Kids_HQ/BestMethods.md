@@ -76,7 +76,7 @@ function getSpreadsheet() {
 
 **Rule:** When Claude API returns a 400 error, check the `model` string before anything else.
 
-**Why:** The most common cause of 400 errors from the Anthropic API is an invalid or misspelled model name. Current valid model: `claude-sonnet-4-5`. Model names change with new releases. Always copy the model string from the Anthropic docs, don't type it from memory.
+**Why:** The most common cause of 400 errors from the Anthropic API is an invalid or misspelled model name. Current valid model: `claude-sonnet-5-5` (the `CLAUDE_MODEL` const, AD-33). Model names change with new releases. On Sonnet 5.5, a 400 can also come from a request field the model no longer accepts: `thinking: { type: "disabled" }`, `temperature`/`top_p`/`top_k`, or a trailing assistant (prefill) message. Always copy the model string from the Anthropic docs, don't type it from memory.
 
 **Diagnosis order:**
 1. `code === 400` → check model name
@@ -93,7 +93,8 @@ function getSpreadsheet() {
 **Why:** Despite being prompted to return "ONLY valid JSON (no markdown, no backticks)", Claude occasionally wraps responses in markdown fences. This causes `JSON.parse()` to throw. The strip step is cheap insurance.
 
 ```javascript
-const raw = (apiData.content || []).map(c => c.text || '').join('');
+const textBlock = (apiData.content || []).find(c => c.type === 'text'); // see BM-39
+const raw = textBlock.text;
 const summary = JSON.parse(raw.replace(/```json|```/g, '').trim());
 ```
 
@@ -598,6 +599,16 @@ BM-31). Same append-only convention as prior session sections.
 
 ---
 
+### BM-39 — Read Claude's Reply by Block Type, and Check `stop_reason` Before Parsing
+
+**Rule:** Take the first `content` block where `type === "text"`. Never assume `content[0]` is text. If no text block exists, log the full body and `stop_reason` and fail cleanly. If `stop_reason === "max_tokens"`, log that before `JSON.parse`.
+
+**Why:** On Sonnet 5.5 the response can start with a `thinking` block. A truncated reply otherwise shows up only as a confusing JSON parse error.
+
+**Where this applies:** The Claude call in `SportsEmailScanner.gs`. See DecisionLog AD-33.
+
+---
+
 ## Session Notes
 
 > Append entries as new lessons are learned. Never delete entries — mark outdated ones as `[Superseded]`.
@@ -636,3 +647,4 @@ BM-31). Same append-only convention as prior session sections.
   same-day follow-up pass reconciling this session's doc updates against
   a separately-drafted set of prompts.
 - **Session — 2026-10-19:** Added BM-38 (quote multi-word Gmail terms; repo edits don't reach Apps Script until pasted and redeployed) from HQI-036.
+- **Session — 2026-12-08:** Added BM-39 (read the reply by block type and check `stop_reason`) from the Sonnet 5.5 migration (AD-33). Updated BM-04's model string and list of 400 causes, and BM-05's snippet.

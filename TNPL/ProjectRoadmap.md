@@ -78,6 +78,7 @@
 - [x] A match created or edited after finalize already ran no longer gets stuck `scheduled`/un-scoreable — any edit now catches it up to the week's own status (TPI-057, TP-096)
 - [x] Admin can add a player to a short match without removing anyone, including making an already-placed player a two-match player — new `ADD_PLAYER` edit op, available through `in_progress` (TPI-058, TP-097)
 - [x] Admin Pairing Draft page shows a quick "Preferences & notes" list of available players' time preferences and notes, next to Needs attention (TPI-059, TP-098)
+- [x] Add/Replace/Swap all allow a match to stay short mid-edit, and the Add/Replace pickers offer the full roster ("Everyone else"), not just unplaced/playing players (TPI-060, TP-099)
 - [ ] Show the Monday auto-lock / open-on-lock behavior in Settings' Automatic messages panel (TPI-050)
 - [ ] Re-date the weekly-loop rehearsal before ~Dec 2, 2026 (TPI-052)
 - [ ] Optional cleanup: make Rankings use `useSeasonStandings` instead of its own inline copy of the same logic (TP-083)

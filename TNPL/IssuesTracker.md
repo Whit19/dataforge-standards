@@ -1,6 +1,6 @@
 # TNPL — Issues Tracker
 
-**Last updated:** 2026-10-23
+**Last updated:** 2026-12-18
 
 ## Open
 
@@ -306,3 +306,8 @@
 **Status:** Resolved (2026-12-11)
 **Description:** Tom had 2 no-shows at the same 8:30 match, benched both (leaving 2 open spots), and tried using the new "Add a player…" feature (TP-097) to fill them with players already scheduled in prior time slots — it refused every attempt. Separately, the picker only ever offered players already unplaced or already playing elsewhere that week, with no way to bring in a true emergency sub (someone who said unavailable, or never answered availability at all), even though no scores had been entered anywhere.
 **Resolution:** TP-099. Root cause of the refusal: `ADD_PLAYER` never allowed its own match to stay short between sequential adds, so the first add (3 of 4 players) was rejected outright — `REPLACE_PLAYER` and `SWAP_PLAYERS` had the same latent flaw on any already-short match. All three fixed. Separately, added a third "Everyone else" candidate section to the Add-a-player and Replace pickers, listing the full roster regardless of availability answer. 9 new tests (592 total); functions + hosting deployed. Confirmed working — Tom filled both open spots.
+
+### TPI-061 — New session-recap email's personal card showed "Best night: undefined"
+**Status:** Resolved (2026-12-18)
+**Description:** Found in review before any real send, while building the new end-of-session recap email (TP-100): every sample "Your Session 1" card — including the one Tom previewed to his own inbox — showed "Best night: undefined (+42 Elo)" instead of a date.
+**Resolution:** `sessionRecapStats.js`'s `buildPlayerCard` (a pure, date-agnostic stats layer) correctly returned `{ weekId, delta }` for `bestNight`, but `sessionRecapEmail.js`'s renderer expected a `.label` field that nothing ever set. Fixed by having the email renderer itself format `weekId` into a readable date ("Thu, Dec 10") — keeping the stats layer free of any date-formatting concerns, consistent with every other date in a TNPL email being formatted at the render layer, not the data layer. Also added a "Session 1 at a glance" heading above the stat-tiles row per Tom's separate clarity feedback (there had been no heading there at all). 2 new tests; confirmed fixed in a fresh preview send to Tom's own inbox.

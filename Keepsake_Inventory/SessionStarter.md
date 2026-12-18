@@ -4,7 +4,7 @@ Repo: github.com/Whit19/dataforge-standards
 
 **Project:** Keepsake Inventory — a PWA for documenting and tracking family members' assets
 **Status:** Built and deployed; in family testing. Installed on an iPhone Home Screen, signed in as the admin, test item with a photo saved, backup zip with photos downloaded.
-**Last updated:** 2026-11-30
+**Last updated:** 2026-12-18
 
 ## One-line description
 A PWA that helps a family document household assets (starting with silver and furniture) — photos, measured photos, maker's marks — and decide what to donate, sell, keep in the family, or keep using, ahead of an older relative downsizing.
@@ -21,7 +21,7 @@ A PWA that helps a family document household assets (starting with silver and fu
 1. **First thing next session: add the filters on the home screen, as shown in the home-screen mockup in the Design canvas artifact** — decision and category filters with counts (ProjectRoadmap Phase 2).
 2. Quick decision change from the list (the DecisionSheet mockup).
 3. Unapproved-account check with a second test account (KII-005).
-4. Prototype data import (Phase 3; KII-002).
+4. Prototype data import (Phase 3) — not ready: Tom to confirm where the exported JSON file is.
 5. Family rollout and the offline / weak-signal check in the house (Phase 4).
 6. Housekeeping: icon colour (KII-010), bundle size (KII-007), npm audit review (KII-006), optional Storage rules tightening (KII-013), notification email wording (KII-008).
 

@@ -1,6 +1,6 @@
 # Keepsake Inventory — Project Roadmap
 
-**Last updated:** 2026-11-30
+**Last updated:** 2026-12-18
 
 ## Phase 0 — Kickoff [DONE]
 - [x] Single-file prototype built and tested on iPhone (reference only, KI-002)
@@ -12,7 +12,6 @@
 - [x] Notion Projects row (Status Planning), local folder and repo URL added
 - [x] `.gitignore` covers `.env`, `node_modules`; confirm no secrets in any committed file
 - [x] Copy `pwa-firebase-rules` into `.claude/skills/`
-- [ ] Rescue prototype data with Export data (.json) (KII-002) — not confirmed
 
 ## Phase 1 — Discovery / Requirements [DONE]
 - [x] Fields, decision flow, category model, set handling, photo and zoom requirement (KI-004 – KI-008)
@@ -39,7 +38,7 @@
 - [ ] Upload queue and retry on weak signal (today a failed upload stops the save and shows an error)
 
 ## Phase 3 — Migration [NOT STARTED]
-- [ ] One-time import script: prototype JSON → Firestore items and taxonomy, photos → Storage files
+- [ ] One-time import script: prototype JSON → Firestore items and taxonomy, photos → Storage files — not ready: Tom to confirm where the exported JSON file is
 - [ ] Spot-check item count and a sample of photos after import
 
 ## Phase 4 — Polish / launch [NOT STARTED]

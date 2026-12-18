@@ -1,6 +1,6 @@
 # TNPL — Project Roadmap
 
-**Last updated:** 2026-10-23
+**Last updated:** 2026-12-18
 
 ## Phase 0 — Kickoff (done)
 - [x] Repo, Notion, docs, .gitignore, pwa-firebase-rules skill
@@ -81,7 +81,7 @@
 - [x] Add/Replace/Swap all allow a match to stay short mid-edit, and the Add/Replace pickers offer the full roster ("Everyone else"), not just unplaced/playing players (TPI-060, TP-099)
 - [x] Reusable end-of-session recap email — personalized per recipient, session-wide awards/top-10/by-the-numbers/missing-players, dry-run/`--preview-to`/`--apply` (TP-100, TPI-061). Session 1's real send to all 71 recipients is still Tom's own step to run.
 - [ ] Show the Monday auto-lock / open-on-lock behavior in Settings' Automatic messages panel (TPI-050)
-- [ ] Re-date the weekly-loop rehearsal before ~Dec 2, 2026 (TPI-052)
+- [x] Make the weekly-loop rehearsal self-date instead of going stale again (TP-101, TPI-052) — WK1-WK5 now computed from today, not hard-coded; 112/112 checks pass
 - [ ] Optional cleanup: make Rankings use `useSeasonStandings` instead of its own inline copy of the same logic (TP-083)
 - [ ] Per-slot pairing re-run on change-request approval (deferred, not built — TPI-006)
 - [ ] Whole-week cancel **before** pairings are sent (reserved, not built — a week only ever reaches `CANCELLED` via `cancelSlots`, which requires `matches_set`/`in_progress` first, TP-078)

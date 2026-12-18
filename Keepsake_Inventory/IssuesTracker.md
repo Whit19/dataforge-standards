@@ -66,7 +66,7 @@
 ### KII-002 — Prototype data may exist only inside the Claude artifact's storage
 **Status:** Resolved 2026-12-18 (logged 2026-11-26)
 **Description:** Items entered while testing the prototype live in Claude artifact storage, which behaved inconsistently: in some views the list came up empty with "Could not load saved items," and saves failed in others. Nothing has been confirmed lost, but nothing is backed up.
-**Resolution:** Closed by Tom on 2026-12-18: the export of the prototype's items to a JSON file is marked done. The location of the exported file is not recorded here; it is needed before the import (KI-010).
+**Resolution:** Closed by Tom on 2026-12-18: the prototype's export was run on 2026-11-26 and contains 0 items. Tom confirmed the prototype held only test entries, so there is nothing to rescue or import (KI-024).
 
 ### KII-003 — The prototype uses `confirm()` and `prompt()`, which a standalone iOS PWA blocks
 **Status:** Resolved 2026-11-30 (logged 2026-11-26)

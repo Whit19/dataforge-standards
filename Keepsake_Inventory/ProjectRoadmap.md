@@ -37,9 +37,8 @@
 - [x] Deployed to Firebase Hosting and installed on an iPhone
 - [ ] Upload queue and retry on weak signal (today a failed upload stops the save and shows an error)
 
-## Phase 3 — Migration [NOT STARTED]
-- [ ] One-time import script: prototype JSON → Firestore items and taxonomy, photos → Storage files — not ready: Tom to confirm where the exported JSON file is
-- [ ] Spot-check item count and a sample of photos after import
+## Phase 3 — Migration [DROPPED]
+Not needed: the prototype held only test entries (KI-024).
 
 ## Phase 4 — Polish / launch [NOT STARTED]
 - [ ] Install walkthrough for each family member (Safari → Share → Add to Home Screen). An invite message template exists and a test person was invited

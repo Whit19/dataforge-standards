@@ -88,9 +88,8 @@ All refs go through `firestorePaths.js`; all constants live in `constants.js` (M
 - After a deploy, the installed app may show the old version until it is closed and reopened once or twice (service worker update).
 - Bundle: main chunk about 992 KB (297 KB gzipped), jszip in its own lazily loaded chunk (KII-007).
 
-## Migration (KI-010) — not started
-- The prototype's **Export data (.json)** writes `{ exportedAt, itemCount, items, taxonomy }`; photos are base64 data URLs inside each item.
-- A one-time import script will decode each photo to a Storage file, write items to Firestore in the shape above, and load the category list. The prototype's `decisionDetail` was an object (and used different "still in use" values); the import must map it to the single text field (KI-018).
+## Migration — not needed
+- No prototype data is imported (KI-024).
 
 ## Carried over from the prototype
 - Done: category / sub-category dropdowns, Antique checkbox, photos, measured pictures, description, quantity, maker's mark, decision with follow-up and date, notes; manage-categories panel (rename cascades to items, delete, reorder with arrows, duplicate, comma-separated bulk add with a visible Add button).

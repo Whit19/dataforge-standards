@@ -2,7 +2,7 @@
 **Protocol:** Load MASTER_CLAUDE_PROTOCOL.md before this file.
 Repo: github.com/Whit19/dataforge-standards
 **Load this at the start of every session to restore full context.**
-*Updated 2026-07-23 — Session 33 complete (bulk resend, GHIN sync timeout fix, decline/opt-out flow, invite link domain fix)*
+*Last updated: 2026-12-24 — Session 36 complete (redesign, 14 new games, group leaderboard, course search; all live)*
 
 ---
 
@@ -13,7 +13,7 @@ Club Golf — a player-first, multi-tenant PWA for golf game scoring, format var
 
 **Firebase project ID:** `club-golf-9f946`
 **Local project path:** `C:\Dev_Projects\club-golf`
-**Stack:** React 18 + Vite, Firebase (Firestore, Auth, Hosting, Cloud Functions), same patterns as UP Golf PWA
+**Stack:** React 19 + Vite, Firebase (Firestore, Auth, Hosting, Cloud Functions), same patterns as UP Golf PWA
 **Club ID (v1):** `club-golf-v1` (stored in localStorage key: `cg_club_id`)
 
 ---
@@ -33,90 +33,32 @@ Built by Tom Junker, who also built UP Golf PWA (fully deployed, 32 players, Pha
 ---
 
 ## Current Status
-**Session 33 complete. ~74.5h invested.**
+**Session 36 complete. Everything through [PR 19](https://github.com/Whit19/club-golf/pull/19) is live on club-golf.app.** Hours are in TimeLog.md.
 
-### What's working (all prior sessions):
-- Full 6-Point Game scoring flow
-- Read-only viewer link
-- ResultsPage + HistoryPage + statsUtils
-- BottomTabBar — 5 tabs for all users (Home / History / Leaderboard / Profile / Info); tab bar hidden on home page
-- AdminPage — Roster + Course + Club Profile management
-- Member invite flow — sendInvite / claimInvite / deleteMember / deactivateMember / reactivateMember Cloud Functions
-- PWA icon + manifest + "Add to Home Screen" prompt
-- Game creation open to all authenticated members
-- Landscape scorecard view, Firestore security rules — roles-based
-- ProfilePage, HistoryPage, GamesPage (single scrolling feed)
-- Multi-course support, scheduled games, plus handicaps
-- LeaderboardPage — dedicated tab with auto-detected year picker, 4 stat tabs
-- Per-year stats — `stats.all` (lifetime) + `stats[year]`
-- Deactivate / Reactivate member, role editor in RosterPage
-- HI Age indicator — color-coded badge in NewGamePage and RosterPage
-- Custom domain `club-golf.app`, PWA update banner, invite email overhaul
-- Game creator access control — only creator or admin can edit; others redirected to viewer
-- GamesPage redesigned as home page — windmill header, stats strip, New Game hero button, 2×2 nav grid
-- Live game card hole/score display via `getLiveGameStatus()` helper
-- Viewer back navigation — portrait + landscape
-- GHIN admin sync — home page modal, full roster, weekly reminder email
-- **NewGamePage redesigned as 4-step wizard: Setup / Teams / Settings / Review**
-  - Setup step: course dropdown (always shown), date, compact player rows (name + inline HI edit + age badge + tee dropdown), GHIN sync button when all 4 filled
-  - Tees default to logged-in member's `defaultTees`; guests also default to creator's tees
-  - Inline HI editing — tap HI value → input in place → blur commits → writes to member doc immediately (guests: local only)
-  - Guest name entry — inline editable text input in the name column
-  - Teams step: player pool with PH, 2×2 slot grid, combined PH balance indicator, team colors (A=blue, B=orange)
-  - Team assignment uses explicit slot picker — tap slot → mini picker shows unassigned players
-  - Teams reset when player slots change
-  - Settings + Review steps: unchanged
-  - GHIN external lookup link removed
-  - Review step team display now reads live `teamAssignment` state via `teamForSlot(s.slotId)` instead of stale `s.team` slot property (CGI-093, fixed 6/30/26)
-- **Per-game GHIN sync in Setup step**
-  - "Update handicaps from GHIN" button — appears only when all 4 players filled
-  - Scoped to the 4 players in the game (memberIds filter + guestNames)
-  - Cascading search for roster members: Tripoli+WI → WI only
-  - Guest search: single state (creator selects in modal, defaults to All States)
-  - Guest state selector in GHIN modal — per guest, full US state list alphabetical, "All States" first
-  - GHIN modal shows roster member names (auto lookup) vs guest state selectors
-  - `parseGhinHI` helper — treats "NH" and non-numeric HI values as null
-  - Single result with null HI → cascades to next level rather than stopping
-  - Multiple results with same non-null HI → auto-resolved
-  - Multiple results with different HIs → disambiguation picker (name + club + state)
-  - Ambiguous guests → `ambiguousEntries` (not `updates`) — no NaN display
-  - Guest lookup errors → surfaced as empty candidate entry with "could not look up" message
-  - Result display: named updated list (green) + not found list (amber) + disambiguation picker
-  - Roster member writes: `handicapIndex` + `handicapUpdatedAt` to member doc
-  - Guest writes: local slot state only, not saved to Firestore
-  - Full-roster summary (`lastHiSync`) only written for admin sync, not per-game sync
-- **Session 33 — Roster + GHIN fixes**
-  - "Resend All Expired (N)" bulk action in RosterPage Pending tab — sequential resend via existing sendInvite callable, inline confirm/progress/summary, no new Cloud Function
-  - GHIN sync timeout fixed for full roster: Cloud Function timeoutSeconds 180→540; client-side httpsCallable timeout (independent 70s default) also raised to 540000ms at both call sites (GamesPage admin sync, NewGamePage per-game sync)
-  - Member decline/opt-out flow: new public `declineInvite` Cloud Function, opt-out link in invite email, new `/decline` route + `DeclinePage.jsx`, "Declined" badge + "Move to To Invite" action in RosterPage Not Active tab (`declinedInvite` flag distinguishes opt-outs from admin-deactivated members, since declined members never had a Firebase Auth account to reactivate)
-  - Fixed pre-existing CGI-077 gap: `inviteUrl` had never actually migrated to the custom domain (only the email logo had) — `inviteUrl` + `declineUrl` now build from one `APP_BASE_URL` constant, set to `club-golf.app`
+### What's working
+- **Look and navigation:** forest green and gold; tabs Home / Games / New game / Leaderboard / Profile; Info at the top of Home; user guide at `/guide`
+- **Scoring:** whole hole on one screen, turn the phone for the scorecard, carries on without signal
+- **Games:** 6-Point, Best Ball Match, Nassau, Vegas, Dice, Skins, Stableford, Best Balls, Stroke Play, 4-Club, field skins, field Vegas, Shamble, Alternate Shot, Chapman
+- **Side games:** birdie pool, low round, closest to the pin, junk
+- **Several groups:** one event with a live leaderboard, each group with its own scorer
+- **Men's League:** tagged games, teams uploaded per year from a file
+- **New game:** Setup, Teams, options, Review; favorites plus a drop-down of all games; the three possible pairings; handicap update from GHIN
+- **Courses:** search and import with admin review; strokes and par from each player's own tees
+- **Members:** invites, bulk resend, decline link, deactivate/reactivate, role, home course; full GHIN sync by an admin with a weekly reminder
+- **Guests:** one game from its direct link only
 
-### Known remaining items:
-- [ ] Jon Cyganiak — GHIN name is "Jon I. Cyganiak"; CF splits to last="I. Cyganiak" → not found. Update HI manually in RosterPage or rename member doc to "Jon I. Cyganiak"
-- [ ] Begin inviting members — work through To Invite tab in RosterPage
-- [ ] Monitor invite delivery from tjunker9@gmail.com
-- [ ] crack.mp3 audio file (source and place at `public/sounds/crack.mp3`)
-- [ ] Delete serviceAccountKey.json from scripts/ after confirming no longer needed
-- [ ] Send wave 1 invite emails once members have installed PWA
+### Known remaining items
+- [ ] One member's GHIN name includes a middle initial, so the sync can't find them. Update by hand in Roster or rename the member to match
+- [ ] Keep inviting members from the To Invite tab and watch delivery (CGI-042)
+- [ ] Open issues CGI-097 to CGI-104 in IssuesTracker.md
 
-### Next session priorities:
-1. Begin sending member invites through RosterPage To Invite tab
-2. Monitor delivery / Safari link issues
-3. Verify Firestore-saved team assignments on a couple of real games created before the CGI-093 fix (display bug only — save logic was unaffected, but worth a spot check)
-4. Phase 3 — Thursday Night Men's League
+### Next session priorities
+1. Play the new games signed in, and check offline scoring on a real iPhone (CGI-097, CGI-098)
+2. Confirm or change the starting settings Claude picked for the new games (CGAD-076)
+3. Try the team upload with a real Golf Genius file (CGI-103)
+4. Fill the season stats gap (CGI-099), then season standings for Men's League
 
----
-
-## Platform Roadmap Summary
-
-| Phase | Name | Status | Est. Hours |
-|-------|------|--------|-----------|
-| 1G | Admin + Deploy | ✅ Complete | — |
-| 1H | Club Profile & Platform Foundation | ✅ Complete | — |
-| 2A–2I | Full Member Roster + Auth + GHIN Sync | ✅ Complete | — |
-| 3 | Thursday Night Men's League | 🔲 Not Started | 12–18h |
-| 4 | Format Library + EZ Games | 🔲 Not Started | 30–45h |
-| 5 | Platform Launch + Monetization | 🔲 Not Started | 20–30h |
+Phases and their order are in ProjectRoadmap.md. **Now: finishing Phase 4 (formats) and Phase 5 (Men's League).**
 
 ---
 
@@ -130,6 +72,9 @@ Built by Tom Junker, who also built UP Golf PWA (fully deployed, 32 players, Pha
 - `clubs/{clubId}/profile/profile` — correct 4-segment path for club profile doc
 - `lastHiSync` field on club profile doc: `{ ranAt, updatedCount, notFoundCount, errorCount, ranBy, dryRun }`
 - Plus handicaps stored as negative numbers (e.g. -3.5 for +3.5 HI)
+- Other games' stats sit at `member.stats.formats[gameType]`; 6-Point stays at `stats.all` and `stats[year]`
+- `games.eventId` links a group to `events/{eventId}`; the leaderboard is computed, never stored
+- Men's League teams are in `leagueTeams/{season}`; 2026 is still read from `member.tnmlTeam`, so leave those values alone
 - `GAME_STATUS` three values: `SCHEDULED`, `ACTIVE`, `COMPLETE`
 - Team assignment stored per player via `teamForSlot(slotId)` — reads from `teamAssignment` state, not slot.team
 
@@ -141,21 +86,28 @@ Built by Tom Junker, who also built UP Golf PWA (fully deployed, 32 players, Pha
 |----|----------|
 | CGAD-001 | Multi-tenant from day one — all data under clubs/{clubId} |
 | CGAD-049 | Game edit access restricted to creator + admins |
-| CGAD-050 | Home page has no bottom tab bar; Games tab renamed to Home |
 | CGAD-051 | GHIN sync is admin-triggered (not scheduled); weekly reminder email Monday 8 AM Central |
 | CGAD-052 | NewGamePage redesigned as 4-step wizard: Setup / Teams / Settings / Review |
 | CGAD-053 | Inline HI editing with immediate Firestore write-back; guests local only |
 | CGAD-054 | Per-game GHIN sync scoped to 4 players; cascading search; guest state picker; disambiguation |
 | CGAD-055 | Bulk "Resend All Expired" invite action in RosterPage |
 | CGAD-056 | Member invite decline/opt-out flow — one-click link, reuses inviteStatus:'skip' + declinedInvite flag |
+| CGAD-057 | App code goes through a PR; docs go straight to main |
+| CGAD-058 | Order: redesign, formats, Men's League, multi-club |
+| CGAD-059 | TNPL layout in forest green and gold; one-screen scoring |
+| CGAD-060/061 | Extra points count on top of a basket; a net birdie can complete one |
+| CGAD-066 | Higher-par tees get the difference as strokes |
+| CGAD-069 | An unclear house rule becomes an option |
+| CGAD-073 | Group leaderboard: an event holds ordinary games |
+| CGAD-076 | New-game settings are Claude's defaults, not confirmed |
 
-Full rationale in DecisionLog.md. Next available ID: **CGAD-057**
+Full rationale in DecisionLog.md. Next available ID: **CGAD-079**
 
 ---
 
 ## Tech Stack Notes
 - **Production URL:** `https://club-golf.app`
-- React 18 + Vite
+- React 19 + React Router 7 + Vite 8; unit tests with `npm test`
 - Firebase (Firestore, Auth, Hosting, Cloud Functions — Node.js 24, v2 API)
 - `npm install --legacy-peer-deps` always
 - PowerShell: no `&&` chaining
@@ -165,6 +117,8 @@ Full rationale in DecisionLog.md. Next available ID: **CGAD-057**
 - Club profile doc path: `clubs/{clubId}/profile/profile` (4 segments)
 - GHIN API: unofficial consumer API — credentials passed at call time, never stored
 - GHIN `parseGhinHI` helper: treats "NH" and non-numeric values as null
+- Deploy `firestore:rules` before or with hosting whenever the rules changed
+- Course lookup needs `[env var: GOLFCOURSEAPI_KEY]` in the functions environment
 - GHIN roster search cascade: Tripoli+WI → WI only
 - GHIN guest search: single state passed from client (guest.state), defaults to null (all states attempted)
 - GHIN `syncHandicaps` return shape: `{ updated, notFound, errors, notFoundNames, errorNames, dryRun, updates, guestUpdates, ambiguous }`
@@ -172,9 +126,8 @@ Full rationale in DecisionLog.md. Next available ID: **CGAD-057**
 ---
 
 ## Session Workflow
-1. Load this SessionStarter + upload all 6 docs
-2. Also load: BestMethods.md — read relevant section before starting any new feature
-3. Design/data model decisions in this session first
-4. Code delivered as CC prompts for VS Code Claude
-5. Upload files when debugging logic bugs
-6. At session end: update all docs
+1. Fetch the protocol and all project docs
+2. Read the relevant BestMethods.md section before starting a feature
+3. Settle design and data model decisions first
+4. App code: branch, pull request, Tom's review, merge, then deploy (CGAD-057)
+5. Docs: only when Tom says "update the docs", straight to `main`

@@ -19,6 +19,7 @@ in Master Protocol Sections 7 and 9 — not re-copied here.
 | Rule | Detail |
 |------|--------|
 | `<main id="root">` in `index.html` | Satisfies ARIA landmark requirement — Lighthouse Accessibility |
+| Form fields at least 16px | iPhones zoom the page when a smaller field gets focus |
 
 ---
 
@@ -37,6 +38,11 @@ live in Master Protocol Section 8 — not re-copied here.
 | `includeMetadataChanges: true` on critical snapshots | Prevents stale cached status on app reopen |
 | `httpsCallable` has TWO timeout ceilings, not one | The client SDK defaults to a ~70s timeout independent of the Cloud Function's own `timeoutSeconds` config. Raising the server-side timeout alone does not fix a client-perceived timeout — pass `{ timeout: Xms }` explicitly on the client `httpsCallable(...)` call to match the server value |
 | Route all outbound link domains through one constant | e.g. `APP_BASE_URL` in `functions/index.js`. A prior "fix" (CGI-077) updated an email's logo image src but not the actual CTA link, because the two were separate literals — the bug went undetected for months. One shared constant makes that class of drift impossible |
+| Firestore writes never settle while offline | `await setDoc(...)` hangs without signal. Use `settleOrQueue` in `queuedWrite.js` for anything on the scoring path |
+| Deploy rules before or with hosting | New screens fail with permission errors if their rules aren't live yet |
+| Cloud Functions must check the admin role | Being signed in isn't enough. Use `functions/requireAdmin.js` |
+| Emulators and Java | firebase-tools 13 and 14 run on Java 21; the newest needs Java 25 |
+| Preview channels use live data | A test round with real members counts in their stats. Use guests, then Exit > Discard Round before finishing |
 
 ---
 
@@ -77,7 +83,7 @@ live in Master Protocol Section 8 — not re-copied here.
 
 | Rule | Detail |
 |------|--------|
-| Net score = gross - strokesReceived | `strokesReceived = 1 if hole.strokeIndex <= player.playingHandicap` |
+| Net score = gross - strokesReceived | Always call `strokesReceived` in `handicapCalc.js`. It handles more than 18 strokes and plus handicaps, which the old "1 if stroke index <= handicap" rule did not |
 | `holes[n].scores[playerId]` is `{ gross, net }` object | NOT a plain number — always destructure |
 | Stats update: always pass `{ ...game, totals: newTotals }` | Stale `game.totals` snapshot causes hole 18 points to be missing from stats |
 | `(raw + bonus) × multiplier = total` | Bonus points are additive BEFORE the multiplier — not after |
@@ -86,7 +92,10 @@ live in Master Protocol Section 8 — not re-copied here.
 | Stats are non-blocking | `updateMemberStats` should never block the score save flow |
 | Guest players: skip stats | Only write stats for players with a `memberId` |
 | `scoringOpen` field: always write with `isLocked` | `updateDoc(roundRef, { isLocked: x, scoringOpen: y })` — atomic write |
-| Stats are a FLAT object on member doc | Access as `memberDoc.stats` not `memberDoc.stats.six_point` — no format nesting in v1 |
+| Stats are NESTED on the member doc | 6-Point at `stats.all` and `stats[year]`; other games at `stats.formats[gameType]`. Never `stats.gamesPlayed` |
+| Recount totals from the saved holes | Adding to a running total goes wrong when a hole is saved twice or replayed after being offline |
+| Use each player's own tees | Stroke index and par can both differ between tees on the same hole |
+| Changing a game means changing its explanation | Update `src/utils/gameRules.js` too. Info and the guide both read it, and a test fails if a game has none |
 
 ---
 
@@ -159,15 +168,15 @@ live in Master Protocol Section 8 — not re-copied here.
 
 | Rule | Detail |
 |------|--------|
-| Upload all 6 docs at session start | SessionStarter, ProjectRoadmap, DecisionLog, IssuesTracker, TechnicalArchitecture, TimeLog |
-| Design/data model decisions in this (Projects) session | Code is delivered as CC prompts for VS Code — don't mix design and implementation |
-| Upload relevant files when debugging logic bugs | Don't ask CC to guess at root causes for data-critical fixes |
+| Fetch the docs at session start | See SessionStarter.md, Session Workflow |
+| App code goes through a pull request | CGAD-057. Docs go straight to `main` |
+| Upload relevant files when debugging logic bugs | Don't guess at root causes for data-critical fixes |
+| Keep member exports out of both repos | They hold personal details |
 | Update all docs at session end | SessionStarter is the most critical — it's the only context that carries forward |
 | TimeLog: update at session end | Duration + one-sentence summary — invaluable for estimating future phases |
 | When a "resolved" issue references a URL/domain change | Verify every link in the affected template independently, not just the one that was visibly tested — a commit message can accurately describe intent while the diff only partially executes it (CGI-096) |
-| Next available decision ID | Check DecisionLog before adding — `CGAD-057` is next for Club Golf |
-| Next available issue ID | Check IssuesTracker — `CGI-097` / `CGI-B047` / `CGI-D025` are next for Club Golf |
+| Next available IDs | Read them from the end of DecisionLog.md and IssuesTracker.md |
 
 ---
 
-*Last updated: 2026-07-23 — Session 33 complete*
+*Last updated: 2026-12-24 — Session 36 complete*

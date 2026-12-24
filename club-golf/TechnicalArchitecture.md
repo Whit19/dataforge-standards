@@ -1,6 +1,6 @@
 # TechnicalArchitecture.md — Club Golf Platform
 **Full technical spec: data models, file structure, Firestore paths, auth, calc engines, design system**
-*Updated 2026-10-14 (see footer for the most recent change)*
+*Last updated: 2026-12-24*
 
 ---
 
@@ -8,15 +8,18 @@
 
 | Layer | Technology | Notes |
 |-------|-----------|-------|
-| Frontend | React 18 + Vite | Hooks only, no class components |
+| Frontend | React 19 + Vite 8 | Hooks only, no class components |
 | Styling | CSS Variables — global stylesheet (index.css) | No CSS modules |
-| Routing | React Router v6 | |
+| Routing | React Router v7 | |
 | PWA | vite-plugin-pwa (injectManifest strategy) | `rollupFormat: 'iife'` — required |
 | Backend / DB | Firebase Firestore | Real-time `onSnapshot`; native offline persistence |
 | Auth | Firebase Auth (email/password) | |
 | Hosting | Firebase Hosting | Blaze plan; CDN-backed |
 | Functions | Firebase Cloud Functions (Node.js 24, v2 API) | |
-| Email | Nodemailer + Gmail App Password | tjunker9@gmail.com |
+| Email | Nodemailer + Gmail App Password | `[env var: GMAIL_APP_PASSWORD]` |
+| Course data | GolfCourseAPI | Server-side only, `[env var: GOLFCOURSEAPI_KEY]`; free plan is 35 requests a day |
+| Fonts | Barlow, Barlow Semi Condensed | Bundled with the app |
+| Tests | `node --test` | `npm test`, covers `src/utils` |
 | Package mgmt | npm — always `--legacy-peer-deps` | |
 
 **Local project path:** `C:\Dev_Projects\club-golf`
@@ -153,14 +156,18 @@ function hiAgeDays(updatedAt) {
 
 | Function | Trigger | Auth Required | Purpose |
 |----------|---------|---------------|---------|
-| `sendInvite` | onCall | Yes | Generates invite token, emails member |
+| `sendInvite` | onCall | Admin | Generates invite token, emails member |
 | `claimInvite` | onCall | No (public) | Validates token, creates Auth account, links UID |
-| `deleteMember` | onCall | Yes | Deletes Auth account + Firestore member doc |
-| `deactivateMember` | onCall | Yes | Disables Firebase Auth account; sets inviteStatus:'skip' on member doc |
-| `reactivateMember` | onCall | Yes | Re-enables Firebase Auth account; sets inviteStatus:'accepted' on member doc |
+| `deleteMember` | onCall | Admin | Deletes Auth account + Firestore member doc |
+| `deactivateMember` | onCall | Admin | Disables Firebase Auth account; sets inviteStatus:'skip' on member doc |
+| `reactivateMember` | onCall | Admin | Re-enables Firebase Auth account; sets inviteStatus:'accepted' on member doc |
 | `declineInvite` | onCall | No (public) | Validates decline token, sets member `inviteStatus:'skip'` + `declinedInvite:true` + `declinedAt`, clears `inviteToken` |
 | `syncHandicaps` | onCall, `timeoutSeconds: 540` | Yes | Logs into GHIN with admin-supplied credentials (`clubId`, `email`/`username`, `password`), then for each active member (or a `memberIds`-scoped subset) and any `guestNames` passed in, searches GHIN by first/last name and writes `handicapIndex` + `handicapUpdatedAt` + `hiSyncStatus` back to the member doc (`'synced'` / `'not_found'` / `'error'`). An ambiguous name match returns `candidates` for the client to disambiguate instead of writing anything. Guest lookups return results to the client only — never written to Firestore. `dryRun: true` runs the whole search without writing. A full-roster (non-scoped) run also updates `clubs/{clubId}/profile/profile.lastHiSync` (ranAt/updatedCount/notFoundCount/errorCount/ranBy). Called from `GamesPage`'s admin sync modal and per-game from `NewGamePage`'s SETUP step. |
 | `sendHiSyncReminder` | onSchedule, every Monday 13:00 UTC (8 AM Central) | — | Emails the admin a reminder to run the handicap sync for the week |
+| `searchCourses` | onCall | Admin | Searches GolfCourseAPI by name (`functions/courseLookup.js`) |
+| `getCourseScorecard` | onCall | Admin | Returns one course's scorecard for the admin to review and save |
+
+Admin checks go through `functions/requireAdmin.js`, which reads `clubs/{clubId}/roles/{uid}`.
 
 **After every new function deploy:** Set "Allow public access" manually in Cloud Run console
 
@@ -187,6 +194,8 @@ clubs/
     members/
     courses/
     games/
+    events/
+    leagueTeams/
     roles/
 ```
 
@@ -245,7 +254,9 @@ clubs/
   declinedAt: timestamp | null,   // set when declinedInvite becomes true
 
   favorites: string[],
-  tnmlTeam: string | null,
+  favoriteGames: string[],        // gameType values shown first in New game
+  homeCourse: { courseId, name, state } | null,  // null = the club's own course (CGAD-067)
+  tnmlTeam: string | null,        // no longer written; still read for 2026 teams
   venmoHandle: string | null,
 
   // NESTED by year — NOT a flat object (CGAD-046)
@@ -262,6 +273,7 @@ clubs/
       baskets: number,
     },
     '2026': { /* same 9 fields */ },
+    formats: { [gameType]: { all: {...}, '2026': {...} } },  // every game except 6-Point
   }
 }
 ```
@@ -274,12 +286,14 @@ clubs/
   name: string,
   createdAt: timestamp,
   updatedAt: timestamp,
+  source: object | absent,       // set when imported from course search
   teeSets: [{
-    name: string,
+    name: string,              // unique in the course; women's tees end in " (W)"
+    gender: string,
     slope: number,
     rating: number,
     par: number,
-    holes: [{ holeNumber: number, par: number, strokeIndex: number }]
+    holes: [{ holeNumber: number, par: number, strokeIndex: number, yards: number }]
   }]
 }
 ```
@@ -293,8 +307,13 @@ clubs/
   courseId: string,
   status: "scheduled" | "active" | "complete",
   savedToHistory: boolean,
-  gameType: 'six_point',
-  players: { [playerId]: { ... } },
+  gameType: string,           // see Game Types
+  isLeagueGame: boolean,
+  eventId: string | absent,   // set when the game is one group of an event
+  scorerUid: string | absent, // the member who started a saved game
+  settings: { ... },          // only what this game uses (settingsToSave in gameOptions.js)
+  teams: { ... },
+  players: { [playerId]: { ..., teePar, exactHandicap, courseHandicap, playingHandicap } },
   playerIds: string[],
   holes: { [1-18]: { ... } },
   totals: { A: number, B: number },
@@ -302,6 +321,32 @@ clubs/
   winner: string | null,
 }
 ```
+Games without `teePar` on their players were created before that change went live (12/24/26) and use one par for everyone.
+
+### clubs/{clubId}/events/{eventId}
+```js
+{ createdAt, createdBy, name, date, courseId, gameType, isLeagueGame, settings }
+```
+Created in one batch with the first group's game. Each group is an ordinary game with `eventId`. The leaderboard is computed from those games by `boardEngine.js` and never stored.
+
+### clubs/{clubId}/leagueTeams/{season}
+```js
+{ teams: { [memberId]: teamName }, updatedAt }
+```
+Until 2026 has its own doc, that season is read from `member.tnmlTeam`.
+
+---
+
+## Game Types
+
+| Group | `gameType` values |
+|-------|-------------------|
+| Two teams | `six_point`, `match`, `nassau`, `vegas`, `dice` |
+| Individual | `skins` |
+| Leaderboard, one or more groups | `stableford`, `best_balls`, `stroke_play`, `four_club`, `field_skins`, `field_vegas` |
+| Leaderboard, two-person teams | `shamble`, `alternate_shot`, `chapman` |
+
+`gameFormats.js` defines the games, `gameOptions.js` their settings and `gameRules.js` their explanations. Side games are in `sideGames.js`. Leaderboard games keep no season stats yet (CGI-099).
 
 ---
 
@@ -327,40 +372,19 @@ SCHEDULED → ACTIVE → COMPLETE
 
 ## NewGamePage Wizard
 
-4-step wizard (`STEPS = { SETUP, TEAMS, SETTINGS, REVIEW }` in `NewGamePage.jsx`), tabs across the top, each step its own `step-content` block:
-1. **Setup** — course, game date, 4 player slots (fill from roster or add a guest by name). A "Sync Handicaps" button appears once all 4 slots are filled, calling `syncHandicaps` scoped to just this game's `memberIds` + any `guestNames` (ambiguous GHIN matches resolved inline via a modal; guest results apply to the slot only, never written to Firestore).
-2. **Teams** — drag players from the pool into Team A / Team B slots; shows each team's combined playing handicap (PH) as players are assigned.
-3. **Settings** — Birdie Mode (3 options), CRACK setting + Auto Crack/Auto Re-Crack hole pickers, Casket, Bonus Settings.
-4. **Review** — final read-only summary: both teams' players with tee set / HI / CH / PH, and the chosen Settings — before the game doc is created.
+Steps in `src/components/newgame/`:
+1. **Setup** — game (favorites plus a drop-down of all games), course, date, players and tees. Updates handicaps from GHIN for just these players; guest results stay in the game.
+2. **Teams** — the three possible pairings, closest match picked. Only for team games.
+3. **Options** — the game's settings and any side games.
+4. **Review** — players, handicaps and settings before the game is created.
 
-Back/Settings/Teams/Setup navigation at the top steps backward through the same order; forward navigation happens via each step's own "Next" button.
-
----
-
-## GamesPage Layout (CGAD-043)
-
-Single scrolling feed — no tabs:
-1. **Stats strip** — logged-in player's W/L/Pts Diff/Games from `stats.all`
-2. **Active section** — live GameCards
-3. **Upcoming section** — scheduled game cards
-4. **Last Game** — most recent completed GameCard
-5. **Empty state** — shown only if all sections empty
+A saved game is edited from Home > Coming up > Edit game.
 
 ---
 
-## LeaderboardPage Layout (CGAD-047)
+## Navigation (CGAD-059)
 
-Route: `/leaderboard` — dedicated page, protected.
-- Year picker: auto-detected from member stat keys; defaults to most recent year
-- 4 stat tabs: Points Diff / Wins / Birdies / Prox
-- Ranked list; logged-in user highlighted; rank 1 gets gold
-
----
-
-## BottomTabBar (CGAD-047)
-
-5 tabs for ALL users: **Games / History / Leaderboard / Profile / Info**
-Admin Panel accessed via button in ProfilePage.
+Bottom tabs on every signed-in page: **Home / Games / New game / Leaderboard / Profile**. Info opens from the top of Home, and the Admin Panel from Profile.
 
 ---
 
@@ -375,10 +399,16 @@ Admin Panel accessed via button in ProfilePage.
 
 ```
 Course Handicap = round(HandicapIndex × (Slope / 113) + (CourseRating - Par))
-Playing Handicap (differential) = CourseHandicap - min(CourseHandicap in group)
-Net Score = Gross Score - strokesReceived(hole)
-strokesReceived = 1 if hole.strokeIndex <= player.playingHandicap else 0
+strokesReceived = floor((playingHandicap - strokeIndex) / 18) + 1
+Net Score = Gross Score - strokesReceived
 ```
+
+`handicapCalc.js` works out Playing Handicaps in this order:
+1. Players on higher-par tees get the difference in par added (not in `own_par` mode).
+2. In `differential` mode the lowest handicap is subtracted from everyone; `raw` uses them as they are.
+3. A percentage below 100 applies to the unrounded handicaps, then rounds.
+
+Each player uses the par and stroke index of their own tees. A plus handicap gives strokes back, easiest hole first. Two partners sharing one ball use `calcTeamHandicap`.
 
 **Plus handicaps:** Stored as negative numbers (e.g. -3.5 for +3.5 HI). Valid range: -10 to 54.
 
@@ -393,6 +423,8 @@ strokesReceived = 1 if hole.strokeIndex <= player.playingHandicap else 0
 | `(raw + bonus) × multiplier = total` — bonus before multiplier | CGAD-017 |
 | Stats write to BOTH `stats.all` and `stats[year]` | CGAD-046 |
 | Stats read: `stats.all` for lifetime, `stats[year]` for per-year | CGAD-046 |
+| Totals are recounted from the saved holes on every save | CGAD-078 |
+| Extra points count on top of a basket or casket | CGAD-060 |
 | `holeSequence` computed as `Array.from({ length: numHoles }, (_, i) => ((startingHole - 1 + i) % 18) + 1)` | CGAD-045 |
 
 ---
@@ -405,7 +437,7 @@ strokesReceived = 1 if hole.strokeIndex <= player.playingHandicap else 0
 | Organizer | Yes | Create/manage games, add foursomes, lock rounds |
 | Member | Yes (via invite) | Create games, enter scores, start rounds they're in |
 | Guest player | No | Participate by name only |
-| Viewer | No | Read-only link access |
+| Viewer | No | One game, from its direct link |
 
 ---
 
@@ -420,38 +452,21 @@ Reactivate: admin.auth().updateUser(uid, { disabled: false }) + inviteStatus: 'a
 
 ## Firestore Security Rules
 
-```js
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    function isAdmin(clubId) {
-      return get(/databases/$(database)/documents/clubs/$(clubId)/roles/$(request.auth.uid)).data.role == 'admin';
-    }
-    match /clubs/{clubId}/profile {
-      allow read: if request.auth != null;
-      allow write: if request.auth != null && isAdmin(clubId);
-    }
-    match /clubs/{clubId}/games/{gameId} {
-      allow read: if true;
-      allow write: if request.auth != null;
-    }
-    match /clubs/{clubId}/roles/{uid} {
-      allow read, write: if request.auth != null && isAdmin(clubId);
-    }
-    match /clubs/{clubId}/members/{memberId} {
-      allow read: if request.auth != null;
-      allow write: if request.auth != null && isAdmin(clubId);
-    }
-    match /clubs/{clubId}/courses/{courseId} {
-      allow read: if request.auth != null;
-      allow write: if request.auth != null && isAdmin(clubId);
-    }
-    match /{document=**} {
-      allow read, write: if request.auth != null;
-    }
-  }
-}
-```
+`firestore.rules` in the app repo is the source of truth. Anything not listed is refused (CGAD-077).
+
+| Data | Read | Write |
+|------|------|-------|
+| Club profile, courses, league teams | Signed in | Admin |
+| Roles | Admin | Admin |
+| Members | Signed in | Admin; members their own listed fields; handicap and stats fields as scoring needs |
+| Games | One game: anyone with its link. Lists: signed in | Create as yourself; change by creator, scorer or admin, or any member while scheduled; delete by creator or admin |
+| Events | Signed in | Create as yourself; change or delete by creator or admin |
+
+---
+
+## Offline Scoring (CGAD-078)
+
+`settleOrQueue` in `queuedWrite.js` waits 800 ms for a save, then lets scoring continue while Firestore keeps the write queued. `useGame` exposes `unsent`, which shows "Waiting for signal".
 
 ---
 
@@ -469,18 +484,23 @@ service cloud.firestore {
 ### Brand / UI Colors
 | Variable | Value | Usage |
 |----------|-------|-------|
-| `--color-bg` | #0F1F16 | Page background |
-| `--color-surface` | #1e3d28 | Card / panel backgrounds |
-| `--color-surface-2` | #2a4a32 | Elevated surfaces |
-| `--color-border` | #3a5a42 | Borders |
-| `--color-primary` | #4caf7d | Primary action buttons |
-| `--color-primary-dark` | #3a9668 | Button hover |
-| `--color-text` | #E8F0EB | Primary text |
-| `--color-text-muted` | #9ABBA2 | Secondary text |
-| `--color-danger` | #e05252 | Destructive actions |
-| `--color-gold` | #C8A96E | CRACK indicator, favorites star |
-| `--color-basket` | #FFD600 | BASKET indicator |
-| `--color-recrack` | #E53935 | RE-CRACK indicator |
+| `--color-bg` | #EEF3EE | Page background |
+| `--color-surface` | #FFFFFF | Cards |
+| `--color-surface-2` | #E1ECE3 | Raised areas |
+| `--color-border` | #D5DFD6 | Borders |
+| `--color-header` | #123524 | Page header |
+| `--color-primary` | #1E6B45 | Green actions and links |
+| `--color-primary-dark` | #17563A | Pressed green |
+| `--color-accent` | #D9AE4A | Main buttons, stroke badge |
+| `--color-text` | #14261C | Text |
+| `--color-text-muted` | #52635A | Secondary text |
+| `--color-danger` | #B3261E | Destructive actions |
+| `--color-gold`, `--color-basket` | #85600F | Gold text, basket |
+| `--color-recrack` | #C62828 | Re-crack |
+| `--team-a` | #1D5A9E | Team A |
+| `--team-b` | #A3450B | Team B |
+
+`src/index.css` has the full list, including score colors.
 
 ### HI Age Colors (inline style, not CSS variables)
 | Age | Color |
@@ -508,15 +528,18 @@ service cloud.firestore {
 /games/new                  → NewGamePage (protected)
 /games/:gameId              → ScoreEntryPage (protected)
 /games/:gameId/results      → ResultsPage (protected)
+/events/:eventId            → EventPage (protected — group leaderboard)
 /history                    → HistoryPage (protected)
 /leaderboard                → LeaderboardPage (protected)
 /profile                    → ProfilePage (protected)
 /info                       → InfoPage (protected)
+/guide                      → GuidePage (protected; /ClubGolf_UserGuide.html redirects here)
+/settings                   → Coming soon (protected)
 /admin                      → AdminPage (admin only)
 /admin/roster               → RosterPage (admin only)
 /admin/course               → CoursePage (admin only)
 /admin/club                 → ClubProfilePage (admin only)
-/viewer                     → ViewerGamesPage (public)
+/admin/teams                → LeagueTeamsPage (admin only)
 /view/:gameId               → ViewerPage (public)
 ```
 
@@ -526,80 +549,28 @@ service cloud.firestore {
 
 ```
 club-golf/
-├── public/
-│   ├── firebase-messaging-sw.js
-│   ├── ClubGolf_UserGuide.html
-│   ├── robots.txt
-│   ├── sounds/
-│   │   └── crack.mp3
-│   └── icons/
-│       ├── icon-180.png
-│       ├── icon-192.png
-│       └── icon-512.png
-├── functions/
-│   ├── index.js
-│   ├── package.json
-│   └── .env                        (never committed)
-├── scripts/
-│   ├── addFavoritesToMembers.cjs
-│   ├── importMembers.cjs
-│   ├── migrateStats.cjs
-│   ├── updateMemberEmails.cjs      ← 62 emails corrected 5/29/26
-│   ├── setDefaultTees.cjs          ← 159 members set to Blue 5/29/26
-│   ├── backfillHandicapUpdatedAt.cjs ← 188 members backfilled 5/29/26
-│   └── exportMembers.cjs           ← active + pending member CSV export
+├── functions/      index.js, courseLookup.js, requireAdmin.js, .env (never committed)
+├── public/         icons, robots.txt, firebase-messaging-sw.js
+├── scripts/        one-off data scripts, already run
 ├── src/
-│   ├── components/
-│   │   ├── game/
-│   │   │   ├── CrackSlider.jsx
-│   │   │   └── ScorecardView.jsx
-│   │   └── shared/
-│   │       ├── ProtectedRoute.jsx
-│   │       ├── GameCard.jsx
-│   │       ├── BottomTabBar.jsx
-│   │       └── InstallPrompt.jsx
-│   ├── hooks/
-│   │   ├── useAuth.jsx
-│   │   ├── useClubProfile.js
-│   │   ├── useRoster.js            ← addMember/updateMember write handicapUpdatedAt
-│   │   ├── useCourse.js
-│   │   ├── useGame.js
-│   │   └── useInstallPrompt.js
-│   ├── utils/
-│   │   ├── constants.js
-│   │   ├── firestorePaths.js
-│   │   ├── handicapCalc.js
-│   │   ├── sixPointEngine.js
-│   │   ├── crackEngine.js
-│   │   └── statsUtils.js
-│   ├── pages/
-│   │   ├── LoginPage.jsx
-│   │   ├── JoinPage.jsx
-│   │   ├── DeclinePage.jsx        ← public opt-out landing page (mirrors JoinPage)
-│   │   ├── GamesPage.jsx
-│   │   ├── NewGamePage.jsx         ← HI Age badge; auto-fill slot 0 writes handicapUpdatedAt
-│   │   ├── ScoreEntryPage.jsx
-│   │   ├── ResultsPage.jsx
-│   │   ├── HistoryPage.jsx
-│   │   ├── LeaderboardPage.jsx
-│   │   ├── AdminPage.jsx
-│   │   ├── ClubProfilePage.jsx
-│   │   ├── ViewerPage.jsx
-│   │   ├── ViewerGamesPage.jsx
-│   │   ├── RosterPage.jsx          ← HI Updated column + HI Age sort
-│   │   ├── CoursePage.jsx
-│   │   ├── ProfilePage.jsx         ← saveHI writes handicapUpdatedAt; fixed plus HI validation
-│   │   └── InfoPage.jsx
-│   ├── firebase.js
-│   ├── App.jsx
-│   └── main.jsx
-├── index.css
-├── firebase.json
-├── firestore.rules
-├── .firebaserc
-├── vite.config.js
-└── package.json
+│   ├── components/ courses, game, home, newgame, results, roster, shared, teams
+│   ├── hooks/      useAuth, useClubProfile, useCourse, useEvents, useGame, useInstallPrompt,
+│   │               useLeagueTeams, useRoster, useSidewaysPhone
+│   ├── pages/      one file per route
+│   ├── utils/      logic below, each engine with a *.test.js beside it
+│   ├── App.jsx, main.jsx, firebase.js, index.css
+├── firebase.json, firestore.rules, firestore.indexes.json, vite.config.js
 ```
+
+| `src/utils` files | Purpose |
+|-------------------|---------|
+| `constants`, `firestorePaths` | Shared values and every Firestore ref |
+| `gameFormats`, `gameOptions`, `gameRules` | Games, their settings, their explanations |
+| `sixPointEngine`, `crackEngine`, `matchEngine`, `skinsEngine`, `diceEngine` | Scoring for games within a group |
+| `boardEngine`, `fieldSkins` | Leaderboard games across groups |
+| `sideGames`, `gameStanding`, `holeEntry`, `handicapCalc`, `pairings` | Side games, live standing, hole entry, handicaps, teams |
+| `courseImport`, `homeCourse`, `leagueTeams`, `readSheet`, `roster` | Course import, home course, team upload, roster |
+| `queuedWrite`, `statsUtils`, `leaderboard`, `homeSummary`, `names`, `shareGame` | Offline saves, stats, leaderboard, Home, labels, sharing |
 
 ---
 
@@ -626,5 +597,4 @@ in Master Protocol Sections 7–9, not duplicated here.
 
 ---
 
-*Last updated: 2026-10-14 (docs audit pass — closed the gaps flagged after Session 33/CGAD-055/056: added the `syncHandicaps`/`sendHiSyncReminder` Cloud Functions, the member doc's `hiSyncStatus` field, and the NewGamePage 4-step wizard section, all read directly from the live source)*
-*Next: Begin sending member invites, Phase 3 TNML planning*
+*Last updated: 2026-12-24 — Session 36. Read from the app at commit e56430c.*

@@ -1,6 +1,6 @@
 # IssuesTracker.md — Club Golf App
 **Tracks open issues, bugs, deferred items, and resolved items.**
-*Last updated: 2026-07-23 — Session 33 complete (through CGI-096)*
+*Last updated: 2026-12-24 — Session 36 complete (through CGI-114)*
 
 ---
 
@@ -18,6 +18,14 @@ Each entry includes: ID, title, type, priority, status, description, and resolut
 | ID | Title | Type | Priority | Notes |
 |----|-------|------|----------|-------|
 | CGI-042 | Invite URL fragility in non-Safari email clients | Bug | P2 | Gmail/Outlook in-app browsers may mangle query params or block Firebase callables. Safari tip + plain-text URL added to email template as mitigation. Monitor after first wave of invites. |
+| CGI-097 | Offline scoring not confirmed on a real iPhone | Bug | P2 | Built and tested with emulators (CGI-105). Needs a round, or a few holes in airplane mode, on an installed iPhone app. |
+| CGI-098 | New games not yet played by signed-in members | Feature Gap | P2 | Everything since the four-game release was checked live signed out only, and otherwise with made-up players on emulators. |
+| CGI-099 | Season stats cover only some games | Feature Gap | P2 | Stableford, Best Balls, Stroke Play, 4-Club, field skins, field Vegas, Shamble, Alternate Shot and Chapman keep no season stats. The Home and Profile record is 6-Point only. Side game wins aren't on the Leaderboard. |
+| CGI-100 | Scorer's phone writes every player's stats | Architecture | P2 | Stats should be written by a Cloud Function instead. |
+| CGI-101 | No undo for a finished round | Feature Gap | P2 | Discarding a finished round leaves its stats in place, and nothing in the app takes them back out. |
+| CGI-102 | Group leaderboard gaps | Feature Gap | P3 | Rules can't be edited after creation, there is no tiebreaker, and a guest link shows one group, not the board. |
+| CGI-103 | Real Golf Genius team file not tried | Feature Gap | P2 | Team upload was tested with made-up files. It reads .xlsx and .csv, not the older .xls. |
+| CGI-104 | Women's stroke indexes not confirmed | Decision Needed | P2 | Men's indexes were confirmed for two imported courses. Women's need checking against the printed cards. |
 
 ---
 
@@ -25,30 +33,33 @@ Each entry includes: ID, title, type, priority, status, description, and resolut
 
 | ID | Item | Notes |
 |----|------|-------|
-| CGI-D001 | GHIN handicap sync | Requires GHIN API credentials. Manual entry used in v1. |
+| CGI-D001 | GHIN handicap sync | ✅ Resolved — syncHandicaps built 6/18/26 (CGAD-051). |
 | CGI-D002 | Full member roster auth | All members have accounts in v2. v1 uses invite flow. |
 | CGI-D003 | Multi-course support | ✅ Resolved in Phase 2A (CGAD-036) |
-| CGI-D004 | Betting / side games on 6-Point Game | Real-money or points-based betting layer. |
-| CGI-D005 | Thursday Night Men's League | Requires league structure: seasons, weeks, flights, standings. |
-| CGI-D006 | Additional game formats | Stableford, Nassau, Skins, Wolf, etc. |
-| CGI-D007 | Multi-club admin dashboard | Central dashboard for managing multiple clubs (Phase 5). |
-| CGI-D008 | Stripe / subscription billing | Payment infrastructure for per-club subscriptions (Phase 5). |
+| CGI-D004 | Betting / side games on 6-Point Game | Partly done — four side games built 12/24/26 (CGAD-071). Payouts and betting totals still deferred. |
+| CGI-D005 | Thursday Night Men's League | Partly done — league games, group leaderboard and yearly teams built 12/24/26. Season standings, weekly schedule and flights remain (Phase 5). |
+| CGI-D006 | Additional game formats | ✅ Resolved — 14 games added beside 6-Point 12/24/26. Wolf, Sixes, Nines and Quota are later ideas. |
+| CGI-D007 | Multi-club admin dashboard | Central dashboard for managing multiple clubs (Phase 6). A club switcher is also left out until there is a second club. |
+| CGI-D008 | Stripe / subscription billing | Payment infrastructure for per-club subscriptions (Phase 6). |
 | CGI-D009 | Golf Genius / CSV roster import | ✅ Resolved — importMembers.cjs built and run 5/15/26. |
 | CGI-D010 | Separate club admin vs. game admin roles | Single admin role in v1. |
 | CGI-D011 | Guest player auto-save to roster | Currently per-game only. |
 | CGI-D012 | Stats leaderboard page | ✅ Resolved — LeaderboardPage built 5/27/26 (Session 23). |
-| CGI-D013 | Firestore role-based security rules (full) | Roles-based via clubs/{clubId}/roles/{uid} in v1. Full per-doc ownership rules deferred. |
+| CGI-D013 | Firestore role-based security rules (full) | ✅ Resolved — per-document rules, deny by default, live 12/21/26 (CGAD-077). |
 | CGI-D014 | Contact picker for roster add | Browser Contact Picker API not supported on iOS Safari. Manual entry in v1. |
 | CGI-D015 | Profile page — game history list | "My games" button navigates to filtered HistoryPage. Inline game list on profile deferred. |
 | CGI-D016 | Settings page | Currently a "Coming soon" stub at /settings. Tab removed from bottom bar. |
 | CGI-D017 | Season filtering for leaderboard | ✅ Resolved — per-year stats buckets + year picker built 5/27/26 (Session 23). |
-| CGI-D018 | Course API integration | Allow admin to search/import course data instead of manual entry. Deferred to Phase 4H. |
-| CGI-D019 | tnmlTeam migration to league roster | `tnmlTeam` field on member doc is temporary. Migrates to `leagues/{leagueId}/roster` in Phase 3. |
+| CGI-D018 | Course API integration | ✅ Resolved — GolfCourseAPI search with admin review, live 12/21/26 (CGAD-065). |
+| CGI-D019 | tnmlTeam migration to league roster | ✅ Resolved — teams now live in `leagueTeams/{season}` (CGAD-072). Old `tnmlTeam` values stay on member docs because 2026 is still read from them. |
 | CGI-D020 | Scheduled game — past-date auto-cleanup | Scheduled games with past dates remain on Scheduled tab indefinitely. Auto-move or admin cleanup deferred. |
 | CGI-D021 | Transactional email provider upgrade | Switch from Gmail/Nodemailer to Resend or SendGrid for better deliverability. Tracked as CGI-041 until prioritized. |
 | CGI-D022 | Completed games section on GamesPage | Last Game card shows most recent only. Full completed list is in History tab. Full completed section on GamesPage deferred. |
-| CGI-D023 | Per-format stats history | LeaderboardPage shows overall stats only. Per-format breakdown (e.g. "my 6-Point record") deferred to Phase 4G. |
+| CGI-D023 | Per-format stats history | Partly done — two-team and individual games keep `stats.formats`. Gaps tracked in CGI-099. |
 | CGI-D024 | Bulk HI update from Golf Genius export | No automated HI refresh flow. Currently manual or via one-off scripts. HI Age indicator surfaces staleness to organizer at game creation. |
+| CGI-D025 | Saved courses have no state | Handicap lookup by home state works only for a typed home course, and that lookup hasn't been tried live. |
+| CGI-D026 | 4-Club doesn't check clubs | Players keep to four clubs on their own. |
+| CGI-D027 | More side games | Longest drive, side Nassau, snake. |
 
 ---
 
@@ -149,10 +160,20 @@ Each entry includes: ID, title, type, priority, status, description, and resolut
 | CGI-094 | Android landscape scorecard view unreachable | **Fix Applied — Pending Android Verification.** Root cause: `vite.config.js` VitePWA manifest had `orientation: 'portrait'` hardcoded. iOS ignores this field on standalone PWAs, but Android's Screen Orientation API enforces it, permanently locking the viewport to portrait regardless of physical rotation — so the `matchMedia('orientation: landscape')` listener in ResultsPage.jsx never fired. Fix: removed `orientation` key from manifest in vite.config.js; rebuilt and redeployed 7/3/26. Verification needed: confirm on a physical Android device (post-reinstall — manifest changes require full PWA reinstall on Chrome) that rotating to landscape on the Results page correctly displays ScorecardView. Not present in UP Golf — landscape scorecard is Club Golf-specific. |
 | CGI-095 | GHIN sync still timing out on full ~183-member roster despite CGI-084's 180s fix | Raised `timeoutSeconds` 180→540 in `functions/index.js`. Also discovered and fixed a second, independent ceiling: the Firebase client SDK's `httpsCallable` defaults to a 70s client-side timeout regardless of the server's `timeoutSeconds` — added explicit `timeout: 540000` to both call sites (GamesPage.jsx admin sync modal, NewGamePage.jsx per-game sync). Resolved 7/23/26. |
 | CGI-096 | Invite/join link never actually migrated to custom domain — pre-existing since CGI-077 | CGI-077 (resolved 5/31/26) was documented as switching the invite email URL to club-golf.app, but the actual diff only updated the email's logo `<img>` src — `inviteUrl` itself remained on `club-golf-9f946.web.app` in every version of the file since. Discovered while adding the new decline link (CGAD-056). Consolidated `inviteUrl` and the new `declineUrl` to build from a single `APP_BASE_URL` constant, set to `https://club-golf.app`. Verified both `/join` and `/decline` load correctly on the custom domain. Resolved 7/23/26. |
+| CGI-105 | Scoring froze without signal | Saves now wait briefly, then queue; totals are recounted from the holes. [PR 6](https://github.com/Whit19/club-golf/pull/6). Resolved 12/21/26. Real iPhone check is CGI-097. |
+| CGI-106 | Extra points dropped on a basket | Sandy, pully and manual points now count on top of a basket or casket (CGAD-060). [PR 1](https://github.com/Whit19/club-golf/pull/1). Resolved 12/21/26. |
+| CGI-107 | Net birdie didn't complete a basket | It does when the birdie setting is Net (CGAD-061). [PR 5](https://github.com/Whit19/club-golf/pull/5). Resolved 12/21/26. |
+| CGI-108 | Firestore rules too open | Replaced with per-document rules (CGAD-077). [PR 6](https://github.com/Whit19/club-golf/pull/6). Resolved 12/21/26. |
+| CGI-109 | Any signed-in member could call the member management functions | Server-side admin check added (CGAD-068). [PR 11](https://github.com/Whit19/club-golf/pull/11). Merged 12/22/26, live 12/24/26. |
+| CGI-110 | Everyone got strokes from one tee's stroke index | Each player now uses their own tees (CGAD-066). [PR 8](https://github.com/Whit19/club-golf/pull/8). Resolved 12/21/26. |
+| CGI-111 | Tees with different pars scored unevenly | Higher-par tees get the difference in strokes (CGAD-066). [PR 10](https://github.com/Whit19/club-golf/pull/10). Merged 12/21/26, live 12/24/26. Games created earlier keep one par for everyone. |
+| CGI-112 | Plus handicaps didn't give strokes back when playing full handicaps | They now do, starting on the easiest holes. [PR 13](https://github.com/Whit19/club-golf/pull/13). Resolved 12/24/26. |
+| CGI-113 | A member who started someone else's saved game couldn't score it | They become the scorer. [PR 13](https://github.com/Whit19/club-golf/pull/13). Resolved 12/24/26. |
+| CGI-114 | Public list of today's games visible without signing in | `/viewer` removed (CGAD-063). Resolved 12/21/26. |
 
 ---
 
 ## Issue ID Sequence
-Next open issue: **CGI-097**
+Next open issue: **CGI-115**
 Next bug: **CGI-B047**
-Next deferred item: **CGI-D025**
+Next deferred item: **CGI-D028**

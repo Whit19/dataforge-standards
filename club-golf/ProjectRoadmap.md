@@ -1,5 +1,5 @@
 # ProjectRoadmap.md — Club Golf Platform
-**Phased build plan — updated 2026-07-23**
+**Phased build plan — updated 2026-12-24**
 
 ---
 
@@ -11,9 +11,12 @@
 | Phase 1H | Club Profile & Platform Foundation | ✅ Complete |
 | Phase 2 | Full Member Roster + Auth | ✅ Complete |
 | Phase 2I | GHIN Handicap Sync | ✅ Complete |
-| Phase 3 | Format Library + EZ Games | 🔲 Not Started |
-| Phase 4 | Thursday Night Men's League | 🔲 Not Started |
-| Phase 5 | Platform Launch + Monetization | 🔲 Not Started |
+| Phase 3 | Redesign + One-Screen Scoring | ✅ Complete (live 12/21/26) |
+| Phase 4 | Format Library + EZ Games | 🔄 In Progress — games built, extras remain |
+| Phase 5 | Thursday Night Men's League | 🔄 Started — league games and teams built |
+| Phase 6 | Multi-Club, Launch + Monetization | 🔲 Not Started |
+
+Order set by CGAD-058. Phases were renumbered on 12/24/26: the redesign took Phase 3, and formats, Men's League and launch each moved down one. Older entries in DecisionLog and IssuesTracker may use the old numbers.
 
 ---
 
@@ -140,46 +143,74 @@
 
 ---
 
-## Phase 3 — Format Library + EZ Games 🔲 Not Started
-**~30–45 hours — largest phase**
+## Phase 3 — Redesign + One-Screen Scoring ✅ Complete
 
-### 3A — Format Engine (data-driven)
-### 3B — Game Lifecycle Extensions
-### 3C — EZ Games (cross-foursome via game code)
-### 3D — Foursomes & Groups Page
-### 3E — New Format Scoring Engines
-### 3F — Side Games Layer
-### 3G — Player History per Format
-
-### 3H — Course Import (EZ Course Setup)
-- [ ] Downloadable CSV template (hole #, par, stroke index, yardage by tee set)
-- [ ] CSV upload in CoursePage — parses template and pre-fills course form
-- [ ] Validation + error feedback for malformed rows
-- [ ] Stretch goal: golf course API lookup (search by name/location → pre-fill) — evaluate available APIs and coverage before committing
+- [x] New look, navigation and Home (CGAD-059)
+- [x] Whole hole scored on one screen
+- [x] All remaining screens, and the user guide as an in-app page (CGAD-064)
+- [x] Scoring without signal (CGAD-078)
+- [x] Basket and extra-point rules corrected (CGAD-060, CGAD-061)
+- [x] Per-document security rules and admin-only member functions (CGAD-077, CGAD-068)
+- [x] Add member rebuilt, with home course (CGAD-067)
+- [ ] Confirm offline scoring on a real iPhone (CGI-097)
 
 ---
 
-## Phase 4 — Thursday Night Men's League 🔲 Not Started
-**~12–18 hours**
+## Phase 4 — Format Library + EZ Games 🔄 In Progress
 
-- [ ] League structure: seasons (date range), weeks, flights
-- [ ] League game formats: 6-Point + other formats from Phase 3
-- [ ] League leaderboard / season standings
-- [ ] Scheduling: week-by-week schedule, tee time assignment
-- [ ] Flight management: admin assigns players to flights
-- [ ] League history: past season results
-- [ ] **Migrate `tnmlTeam` from member doc → `leagues/{leagueId}/roster` entry** (CGAD-035)
+### 4A — Game Formats ✅ COMPLETE
+- [x] Two teams: Best Ball Match, Nassau, Vegas, Dice
+- [x] Individual: Skins
+- [x] League and field: Stableford, Best Balls, Stroke Play, 4-Club, field skins, field Vegas
+- [x] Two-person teams: Shamble, Alternate Shot, Chapman
+- [x] Rules explained in Info and the user guide (CGAD-074)
+- [ ] Tom to confirm or change the starting settings (CGAD-076)
+
+### 4B — Side Games ✅ COMPLETE
+- [x] Birdie pool, low round, closest to the pin, junk (CGAD-071)
+
+### 4C — Games Across Groups ✅ COMPLETE
+- [x] Shared leaderboard for several groups (CGAD-073)
+- [ ] Edit rules after creation, tiebreaker, board on the guest link (CGI-102)
+
+### 4D — Choosing Games ✅ COMPLETE
+- [x] Favorite games on Profile, drop-down of all games in New game (CGAD-070)
+
+### 4E — Player History per Format 🔄 IN PROGRESS
+- [x] Season stats for two-team games and Skins
+- [ ] Season stats for the rest (CGI-099)
+
+### 4F — Course Import ✅ COMPLETE
+- [x] Course search with admin review (CGAD-065)
+- [x] Fair scoring across tees with different pars and stroke indexes (CGAD-066)
+- CSV template import dropped; search plus manual entry covers it
+
+### 4G — Later Ideas
+- [ ] Wolf, Sixes, Nines, Quota
+- [ ] Longest drive, side Nassau, snake
 
 ---
 
-## Phase 5 — Platform Launch + Monetization 🔲 Not Started
+## Phase 5 — Thursday Night Men's League 🔄 Started
+
+- [x] League games tagged (CGAD-070)
+- [x] Teams uploaded per year from a file (CGAD-072)
+- [x] Leaderboard for a league night, through group games
+- [ ] Try the upload with a real Golf Genius file (CGI-103)
+- [ ] Season structure: dates, weeks, flights
+- [ ] Season standings and past seasons
+- [ ] Weekly schedule and tee times
+
+---
+
+## Phase 6 — Multi-Club, Launch + Monetization 🔲 Not Started
 **~20–30 hours**
 
-### 5A — Multi-Club Infrastructure
-### 5B — Subscription Billing (Stripe)
-### 5C — Multi-Club Admin
+### 6A — Multi-Club Infrastructure (course data from the API in CGAD-065)
+### 6B — Subscription Billing (Stripe)
+### 6C — Multi-Club Admin
 
 ---
 
-*Next available Decision ID: CGAD-057*
-*Last updated: 2026-07-23 — Session 33 complete. Phase 2I/2J additions through CGAD-056 (GHIN wizard refinements, bulk resend, decline/opt-out flow). Phase 3/4 resequencing (Format Library ahead of TNML) still in effect.*
+*Next available Decision ID: CGAD-079*
+*Last updated: 2026-12-24 — Session 36*
